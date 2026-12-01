@@ -10,7 +10,7 @@ Pour reprendre le développement dans une nouvelle conversation, lire intégrale
 
 - Movynex 1.0.11 corrige le démarrage du cast DLNA sur le Décodeur TV 6 d’Orange et attend le début de la lecture avant de reprendre à la position enregistrée.
 - APK téléphone, code 18 : `H:\Downloads\Movynex-1.0.11-code18.apk`.
-- APK Fire TV, code 20 : `H:\Downloads\Movynex-1.0.11-FireTV-ARMv7-code20.apk`.
+- APK Fire TV, code 20 : `H:\Downloads\Movynex-1.0.11-FireTV-ARMv7-code20.apk`. La mise à jour est installée sur le Fire Stick. La navigation et la reprise Drive ont été vérifiées sur l’appareil.
 - Téléphone : Android 12 / API 31 minimum, ARM64, package `com.cursedcrew.movynex`, signature Cursed Crew.
 - Fire TV : Fire OS 8 (Android 11 / API 30), ARM 32 bits, package `com.cursedcrew.movynex.firetv.debug` conservé pour les mises à jour.
 - Google Drive : lecture des médias et synchronisation du profil dans l'espace privé de Movynex

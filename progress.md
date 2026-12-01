@@ -9,8 +9,14 @@ Dernière mise à jour : 1er décembre 2026
 - Téléphone, ARM64 et code 18. `H:\Downloads\Movynex-1.0.11-code18.apk` (40 733 436 octets). SHA-256 `DCCD6AE270E2FC83E46F55F8133D42A94530C254B2A93FDD20745E3E478A6295`.
 - Fire TV, ARMv7 et code 20. `H:\Downloads\Movynex-1.0.11-FireTV-ARMv7-code20.apk` (37 834 020 octets). SHA-256 `8E50CDB7D6241BF28D28FF827C0C87E1A7DC5CD8E678ABF695405E564F6227F5`.
 - Les 37 tests unitaires passent sur chaque variante release. Le lint ne relève aucune erreur. Les identifiants, architectures, versions, certificats v2, paramètres privés, bibliothèques MPV et alignements ZIP sont vérifiés. Le téléphone utilise le [workflow de signature Cursed Crew](https://github.com/Oks2199/zplex-android/actions/runs/46694961478).
+- Les copies dans `H:\Downloads` ont les empreintes des APK vérifiées. Les APK 1.0.10 ont été archivées dans `dist/movynex-1.0.11-code18-20/anciens-apk/`. Le dossier `Download` du Fire Stick contient désormais uniquement la 1.0.11 parmi les APK Movynex. Les anciens fichiers y ont été retirés après vérification de leur archive locale.
+- Le Fire Stick a installé le code 20 par-dessus le code 19 en conservant la date de première installation. L’APK installée et la copie dans `Download` correspondent à l’APK vérifiée. Le lancement ADB en veille a été bloqué par Fire OS lors du démarrage du service d’indexation. Movynex s’est ouvert normalement après le réveil.
+- Sur le Fire Stick, les onglets Films et Séries répondent dans Bibliothèque et Ma liste. L’ouverture d’une vidéo Drive depuis Continuer la lecture, sa pause, sa relance et le retour à l’accueil ont été contrôlés.
+- Les sources sont intégrées à `main` au commit `74356f0`. Les tests debug et la release ARM64 signée passent dans le [build GitHub Actions de main](https://github.com/Oks2199/zplex-android/actions/runs/46695537837). La branche temporaire de signature a été supprimée.
 
 ## Livraison 1.0.10 avec cast depuis le téléphone
+
+Les deux APK de cette livraison sont conservées dans `dist/movynex-1.0.11-code18-20/anciens-apk/` après leur remplacement dans `H:\Downloads`.
 
 - **Caster** ouvre le même panneau depuis la fiche film, les épisodes disponibles et le lecteur. Le cast direct cible Google Cast et les récepteurs DLNA détectés.
 - Le transfert depuis le lecteur utilise la position en cours. Le téléphone relaie un seul fichier à l’appareil choisi, conserve le jeton Drive et enregistre la progression remontée par le récepteur.

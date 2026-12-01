@@ -37,6 +37,7 @@ Le dépôt d'origine reste crédité et la licence MIT doit être conservée. Le
 - Release applicative 1.0.6 : commit de fusion `fdf4e01`
 - Première refonte générale de la documentation : commit `031be35`
 - Workflow : `.github/workflows/android.yml`
+- Release applicative 1.0.11 : commit `74356f0` et [build GitHub Actions réussi](https://github.com/Oks2199/zplex-android/actions/runs/46695537837).
 - Page GitHub Actions : `https://github.com/Oks2199/zplex-android/actions`
 - Visibilité GitHub vérifiée : dépôt public et fork du projet d'origine
 
@@ -48,7 +49,7 @@ Un push applicatif sur `main` déclenche les tests et la construction. Il faut l
 - Package téléphone installé : `com.cursedcrew.movynex`
 - Namespace Kotlin historique : `zechs.zplex`
 - Projet Gradle : `Movynex`
-- Version de référence sur téléphone : `versionCode = 18`, `versionName = 1.0.11`
+- Version livrée pour téléphone : `versionCode = 18`, `versionName = 1.0.11`
 - Android minimum : API 31
 - Android cible et compilation : API 36
 - Architecture distribuée : `arm64-v8a`
@@ -161,7 +162,7 @@ Le Fire TV Stick 4K Max de deuxième génération fonctionne sous Fire OS 8 (And
 
 La variante non débogable `fireTvRelease` produit une APK `armeabi-v7a` dans `app\build\outputs\apk\fireTv\release\`. Elle garde le package installé `com.cursedcrew.movynex.firetv.debug` et le certificat du keystore local utilisé pour les précédentes APK Fire TV. L'empreinte SHA-256 de ce certificat est `08c9155d9faffd5438f652b8f60ae066c30dadf1c71623d6203d31e579b91b72`. Le suffixe de l'identifiant est interne. La version affichée est `1.0.11` et le code 20 succède au code 19. L'APK conserve l'entrée pour le lanceur TV.
 
-Les chemins de livraison de la 1.0.11 sont `H:\Downloads\Movynex-1.0.11-code18.apk` pour le téléphone et `H:\Downloads\Movynex-1.0.11-FireTV-ARMv7-code20.apk` pour le Stick. Les empreintes et le détail des validations figurent dans `progress.md`. Les APK remplacées sont archivées localement dans les dossiers de livraison sous `dist/`.
+Les APK livrées de la 1.0.11 sont `H:\Downloads\Movynex-1.0.11-code18.apk` pour le téléphone et `H:\Downloads\Movynex-1.0.11-FireTV-ARMv7-code20.apk` pour le Stick. Le Fire Stick a installé le code 20 en remplacement du code 19 et a conservé la date de première installation. Les empreintes et les validations figurent dans `progress.md`. Les APK remplacées sont archivées localement dans les dossiers de livraison sous `dist/`.
 
 L'interface TV est sélectionnée par le mode télévision d'Android. Les ressources `layout-television` et `values-television` sont communes à la variante Fire TV et au debug standard lancé sur un émulateur Android TV. Une barre horizontale en haut regroupe Accueil, Bibliothèque, Ma liste, la recherche et les réglages. Le contour marque la cible de la télécommande et la pastille indique la destination ouverte. L'accueil TV utilise le visuel TMDB en paysage avec un dégradé et le bouton « Voir la fiche ». Le parcours de connexion 1.0.7 est décrit dans la section Google Cloud et OAuth.
 
@@ -181,6 +182,8 @@ $cibleFireTv = 'ADRESSE_IP_DU_STICK:5555'
 ```
 
 L'option `-r` remplace la version installée en conservant ses données. Sur le Stick, cette méthode a installé la 1.0.7 (code 13) en conservant la date de première installation. Le partage Web de X-plore avait refusé l'accès aux dossiers avec une erreur 403 « Fonction Premium » ; la mise à jour via ADB a fonctionné.
+
+Réveiller le Stick avant de contrôler le démarrage via ADB. En veille, Fire OS peut refuser le démarrage du service d’indexation si l’activité est ouverte en arrière-plan.
 
 ### Limite connue de Gradle dans l'environnement Codex Windows
 
@@ -483,7 +486,7 @@ La migration SAF a été abandonnée pour la release : le fournisseur Google Dri
 
 ## État à reprendre
 
-La version de référence est Movynex 1.0.11, code 18 sur téléphone et code 20 sur Fire TV. Elle corrige le lancement et la reprise du cast DLNA introduit dans la 1.0.10. La livraison et les validations sont consignées dans `progress.md`.
+La version livrée est Movynex 1.0.11, code 18 sur téléphone et code 20 sur Fire TV. Elle corrige le lancement et la reprise du cast DLNA introduit dans la 1.0.10. La livraison et les validations sont consignées dans `progress.md`.
 
 La 1.0.9 reprend la lecture directe des épisodes et leur défilement sur TV introduits au commit `bfe40a5`, conserve le **M** de l'icône Fire TV et supprime le halo autour des onglets sélectionnés et ciblés.
 
