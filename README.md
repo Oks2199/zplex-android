@@ -10,7 +10,7 @@ Pour reprendre le développement dans une nouvelle conversation, lire intégrale
 
 - Movynex 1.0.12 corrige le chargement des informations Google Drive nécessaires avant de caster une vidéo.
 - APK téléphone, code 19 : `H:\Downloads\Movynex-1.0.12-code19.apk`.
-- APK Fire TV, code 21 : `H:\Downloads\Movynex-1.0.12-FireTV-ARMv7-code21.apk`.
+- APK Fire TV, code 21 : `H:\Downloads\Movynex-1.0.12-FireTV-ARMv7-code21.apk`. La mise à jour est installée sur le Fire Stick. La navigation et la reprise Drive ont été vérifiées sur l’appareil.
 - Téléphone : Android 12 / API 31 minimum, ARM64, package `com.cursedcrew.movynex`, signature Cursed Crew.
 - Fire TV : Fire OS 8 (Android 11 / API 30), ARM 32 bits, package `com.cursedcrew.movynex.firetv.debug` conservé pour les mises à jour.
 - Google Drive : lecture des médias et synchronisation du profil dans l'espace privé de Movynex
