@@ -24,6 +24,7 @@ import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.navigation.NavigationBarView
 import com.google.android.material.shape.Shapeable
+import com.google.android.material.tabs.TabLayout
 import com.google.android.material.textfield.TextInputEditText
 import zechs.zplex.R
 import zechs.zplex.utils.view.TelevisionToolbarBackground
@@ -125,6 +126,7 @@ fun View.showTelevisionFocus(excluded: View? = null) {
     fun show(view: View) {
         if (view === excluded || !view.hasWindowFocus()) return
         view.defaultFocusHighlightEnabled = false
+        if (view is TabLayout.TabView) return
         if (generateSequence(view.parent) { it.parent }.any { it is NavigationBarView }) return
         if (view is TextInputEditText) return
         if (view.styleTelevisionToolbarControl()) return

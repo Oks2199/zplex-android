@@ -48,7 +48,7 @@ Un push applicatif sur `main` déclenche les tests et la construction. Il faut l
 - Package téléphone installé : `com.cursedcrew.movynex`
 - Namespace Kotlin historique : `zechs.zplex`
 - Projet Gradle : `Movynex`
-- Version livrée sur téléphone : `versionCode = 12`, `versionName = 1.0.7`
+- Version livrée sur téléphone : `versionCode = 13`, `versionName = 1.0.8`
 - Android minimum : API 31
 - Android cible et compilation : API 36
 - Architecture distribuée : `arm64-v8a`
@@ -159,9 +159,9 @@ Le Fire TV Stick 4K Max de deuxième génération fonctionne sous Fire OS 8 (And
 .\gradlew.bat -PmovynexFireTv=true :app:testFireTvReleaseUnitTest :app:assembleFireTvRelease :app:lintFireTvRelease
 ```
 
-La variante non débogable `fireTvRelease` produit une APK `armeabi-v7a` dans `app\build\outputs\apk\fireTv\release\`. Elle garde le package installé `com.cursedcrew.movynex.firetv.debug` et le certificat du keystore local utilisé pour les précédentes APK Fire TV. L'empreinte SHA-256 de ce certificat est `08c9155d9faffd5438f652b8f60ae066c30dadf1c71623d6203d31e579b91b72`. Le suffixe de l'identifiant est interne. La version affichée est `1.0.7` et le code 13 succède au code 12. L'APK conserve l'entrée pour le lanceur TV.
+La variante non débogable `fireTvRelease` produit une APK `armeabi-v7a` dans `app\build\outputs\apk\fireTv\release\`. Elle garde le package installé `com.cursedcrew.movynex.firetv.debug` et le certificat du keystore local utilisé pour les précédentes APK Fire TV. L'empreinte SHA-256 de ce certificat est `08c9155d9faffd5438f652b8f60ae066c30dadf1c71623d6203d31e579b91b72`. Le suffixe de l'identifiant est interne. La version affichée est `1.0.8` et le code 14 succède au code 13. L'APK conserve l'entrée pour le lanceur TV.
 
-Les APK livrées sont `H:\Downloads\Movynex-1.0.7.apk` pour le téléphone (code 12) et `H:\Downloads\Movynex-1.0.7-FireTV-ARMv7.apk` pour le Stick (code 13). Le 12 novembre 2026, l'utilisateur a confirmé que la version fonctionne sur les deux appareils. Voir `progress.md` pour les empreintes et le détail des validations.
+Les APK 1.0.8 livrées pour essai sont `H:\Downloads\Movynex-1.0.8.apk` pour le téléphone (code 13) et `H:\Downloads\Movynex-1.0.8-FireTV-ARMv7.apk` pour le Stick (code 14). Les empreintes et le détail des validations figurent dans `progress.md`.
 
 L'interface TV est sélectionnée par le mode télévision d'Android. Les ressources `layout-television` et `values-television` sont communes à la variante Fire TV et au debug standard lancé sur un émulateur Android TV. Une barre horizontale en haut regroupe Accueil, Bibliothèque, Ma liste, la recherche et les réglages. Le contour marque la cible de la télécommande et la pastille indique la destination ouverte. L'accueil TV utilise le visuel TMDB en paysage avec un dégradé et le bouton « Voir la fiche ». Le parcours de connexion 1.0.7 est décrit dans la section Google Cloud et OAuth.
 
@@ -175,10 +175,10 @@ Relier le PC et le Stick au même réseau, activer le débogage ADB dans les opt
 $adbFireTv = 'C:\Users\Utilisateur\AppData\Local\Android\Sdk\platform-tools\adb.exe'
 $cibleFireTv = 'ADRESSE_IP_DU_STICK:5555'
 & $adbFireTv connect $cibleFireTv
-& $adbFireTv -s $cibleFireTv install --no-streaming -r 'H:\Downloads\Movynex-1.0.7-FireTV-ARMv7.apk'
+& $adbFireTv -s $cibleFireTv install --no-streaming -r 'H:\Downloads\Movynex-1.0.8-FireTV-ARMv7.apk'
 ```
 
-L'option `-r` remplace la version installée en conservant ses données. Sur le Stick, cette commande a installé le code 13 en conservant la date de première installation. Le partage Web de X-plore avait refusé l'accès aux dossiers avec une erreur 403 « Fonction Premium » ; la mise à jour via ADB a fonctionné.
+L'option `-r` remplace la version installée en conservant ses données. Sur le Stick, cette méthode a installé la 1.0.7 (code 13) en conservant la date de première installation. Le partage Web de X-plore avait refusé l'accès aux dossiers avec une erreur 403 « Fonction Premium » ; la mise à jour via ADB a fonctionné.
 
 ### Limite connue de Gradle dans l'environnement Codex Windows
 
@@ -218,7 +218,7 @@ Le bouton **Run workflow** (`workflow_dispatch`) peut aussi lancer la constructi
 
 ### Signature Cursed Crew des APK téléphone préconfigurées
 
-Compiler la release téléphone localement avec les paramètres OAuth et retenir l'APK ARM64 non signée. Le programme `dist/movynex-1.0.7-signature/DetachedApkSignature.java` prépare les données du bloc v2 depuis l'APK et le certificat public extrait d'une release Cursed Crew vérifiée. Le workflow ponctuel reprend `.github/workflows/android.yml` sur une branche temporaire issue de `origin/main` et signe uniquement ces données, figées avec leur empreinte SHA-256. Récupérer la signature, compléter le bloc v2 en local avec la commande `finish`, puis vérifier l'APK avec `apksigner` et `zipalign`. Supprimer la branche temporaire après vérification. L'APK préconfigurée et les paramètres OAuth restent sur le PC. La livraison des codes 12 et 13 est consignée dans `progress.md`.
+Compiler la release téléphone localement avec les paramètres OAuth et retenir l'APK ARM64 non signée. Le programme `dist/movynex-1.0.7-signature/DetachedApkSignature.java` prépare les données du bloc v2 depuis l'APK et le certificat public extrait d'une release Cursed Crew vérifiée. Le workflow ponctuel reprend `.github/workflows/android.yml` sur une branche temporaire issue de `origin/main` et signe uniquement ces données, figées avec leur empreinte SHA-256. Récupérer la signature, compléter le bloc v2 en local avec la commande `finish`, puis vérifier l'APK avec `apksigner` et `zipalign`. Supprimer la branche temporaire après vérification. L'APK préconfigurée et les paramètres OAuth restent sur le PC. Les livraisons 1.0.7 et 1.0.8 sont consignées dans `progress.md`.
 
 Le workflow utilise les six secrets suivants :
 
@@ -410,6 +410,14 @@ La sélection des dossiers Films et Séries, l'indexation de la Bibliothèque et
 
 Le badge « Vu » et la reprise s'appuient sur la progression locale ou reçue du profil. Une progression supérieure à 90 % sur une durée connue indique une lecture terminée. Les affiches de films portent le repère dans la Bibliothèque, Ma liste et les rangées correspondantes de l'accueil. Dans la liste d'une saison, chaque épisode porte son propre état.
 
+Depuis la 1.0.9, la rangée « Continuer la lecture » lance directement l'épisode choisi. La reprise privilégie le fichier Drive exact quand il est toujours disponible, ou utilise une copie hors ligne correspondante. Un historique Drive ancien dépourvu de référence retrouve son épisode dans le dossier de la saison. Le lecteur charge chaque vidéo à sa propre position, ramenée au début pour un épisode terminé. La liste de saison reste accessible depuis la fiche de la série. Elle contient tous les épisodes, avec un en-tête qui défile avec la grille sur TV.
+
+## Découverte sur l'accueil
+
+La 1.0.8 conserve les tendances mondiales de la semaine sous forme de Top 10, les sorties cinéma en France et la rangée française générale de streaming. Les affiches au cinéma utilisent les dates de sortie en salles renvoyées pour la France. Le choix des plateformes est enregistré sur chaque appareil dans les préférences `home_discovery`, indépendamment du profil Drive. Movynex demande la liste des services français à TMDB, puis filtre les films et séries selon ce choix. Les deux rangées de streaming attribuent les données à JustWatch.
+
+Les genres de l'accueil ouvrent des grilles paginées avec les filtres Tout, Films et Séries. Les films et séries utilisent leurs identifiants de genre TMDB respectifs. Lorsque TMDB ne définit pas de genre TV correspondant, Movynex utilise des mots-clés selon les métadonnées disponibles. Les rangées tendances, cinéma et streaming sont mises en cache une heure. Le cache des genres et du catalogue des plateformes dure un jour. Sur TV, les raccourcis se trouvent sous « À découvrir ».
+
 ## Conventions de nommage des médias
 
 Films, directement dans le dossier choisi :
@@ -429,10 +437,11 @@ Les extensions de films reconnues sont actuellement `.mkv` et `.mp4` en minuscul
 
 ## Identité graphique
 
-- Icône : grand monogramme **M** bleu/violet sur fond `#15171D`
+- Icône : monogramme **M** bleu/violet sur fond `#15171D`. Les calques adaptatifs de la 1.0.8 appliquent un retrait de 9 % de chaque côté.
 - Premier plan des icônes release : `app/src/main/res/mipmap-*/ic_launcher_foreground.png`
 - Icônes debug et monochromes : variantes `ic_launcher_debug*`
 - Mot-symbole de l'accueil : `app/src/main/res/drawable-nodpi/movynex_wordmark.png`
+- Tuile Fire TV préparée après la 1.0.8 : `app/src/fireTv/res/drawable-nodpi/movynex_tv_banner.png`, PNG opaque de 1 280 × 720 sur fond sombre. Le mot-symbole centré occupe 880 × 271 pixels, avec 200 pixels de marge de chaque côté. Le manifeste déclare explicitement la bannière et l'icône sur l'application et son activité de lancement.
 - L'accueil affiche le mot-symbole ; les autres pages gardent leurs titres fonctionnels.
 
 ## Historique technique à connaître
@@ -461,7 +470,11 @@ La migration SAF a été abandonnée pour la release : le fournisseur Google Dri
 
 ## État à reprendre
 
-La version livrée de référence est Movynex 1.0.7, code 12 sur téléphone et code 13 sur Fire TV. Le 12 novembre 2026, l'utilisateur a confirmé son fonctionnement sur les deux appareils. Elle ajoute l'interface TV, la connexion Drive via le navigateur, la synchronisation du profil et le badge « Vu ». Les APK privées et leurs validations sont consignées dans `progress.md`. La [pull request n°4](https://github.com/Oks2199/zplex-android/pull/4) suit l'intégration de son code.
+La version livrée pour essai est Movynex 1.0.8, code 13 sur téléphone et code 14 sur Fire TV. Elle a été compilée depuis les modifications locales de `codex/movynex-launcher-player`. Les deux APK signées et les validations sont consignées dans `progress.md`. L'utilisateur a confirmé son fonctionnement général sur le Stick. L'essai sur téléphone reste à faire.
+
+Le code de la 1.0.9 porte les codes 14 sur téléphone et 15 sur Fire TV. Cette version regroupe la reprise directe des épisodes, leur défilement sur TV et les correctifs des onglets Films/Séries, de la tuile Fire TV et de la restauration de la grille. Voir `progress.md` pour l'état de la validation et les captures.
+
+La 1.0.7 ajoute l'interface TV, la connexion Drive via le navigateur, la synchronisation du profil et le badge « Vu ». Le 12 novembre 2026, l'utilisateur a confirmé son fonctionnement sur les deux appareils. La [pull request n°4](https://github.com/Oks2199/zplex-android/pull/4) a été fusionnée dans `main` au commit `a985779`.
 
 La 1.0.6 a été intégrée à `main` au commit `fdf4e01`. Elle ajoute la séparation entre Bibliothèque et Ma liste, la navigation à trois boutons, l'accueil restructuré et le cadrage uniforme des affiches TMDB en `2:3`. Le 14 septembre 2026, l'utilisateur a confirmé le bon fonctionnement de cette mise à jour.
 

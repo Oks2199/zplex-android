@@ -12,11 +12,15 @@ class HomeDataModelDiffCallback : DiffUtil.ItemCallback<HomeDataModel>() {
                 is HomeDataModel.Header && oldItem.section == newItem.section
             -> true
 
-        oldItem is HomeDataModel.Attribution && newItem is HomeDataModel.Attribution
+        oldItem is HomeDataModel.Attribution && newItem is HomeDataModel.Attribution &&
+            oldItem.section == newItem.section
             -> true
 
         oldItem is HomeDataModel.DiscoveryTitle && newItem is HomeDataModel.DiscoveryTitle
             -> true
+
+        oldItem is HomeDataModel.Actions && newItem is HomeDataModel.Actions
+            -> oldItem.kind == newItem.kind
 
         oldItem is HomeDataModel.Media && newItem
                 is HomeDataModel.Media && oldItem.section == newItem.section

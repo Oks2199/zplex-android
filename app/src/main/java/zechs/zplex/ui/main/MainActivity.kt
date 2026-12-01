@@ -105,7 +105,7 @@ class MainActivity : AppCompatActivity() {
                 R.id.fragmentCollection, R.id.watchFragment,
                 R.id.bigImageFragment, R.id.signInFragment,
                 R.id.settingsFragment, R.id.seasonsBottomSheetFragment,
-                R.id.searchFragment -> false
+                R.id.searchFragment, R.id.genreDiscoveryFragment -> false
                 else -> true
             }
             if (television) {

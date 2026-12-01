@@ -30,6 +30,36 @@
             android:scaleType="centerCrop"
             tools:src="@drawable/no_poster" />
 
+        <TextView
+            android:id="@+id/posterRank"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|start"
+            android:layout_marginStart="6dp"
+            android:importantForAccessibility="no"
+            android:includeFontPadding="false"
+            android:shadowColor="@android:color/black"
+            android:shadowRadius="8"
+            android:textColor="@color/textColor"
+            android:textSize="@dimen/home_rank_size"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/posterDate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|start"
+            android:layout_margin="6dp"
+            android:background="@drawable/bg_discovery_date"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="4dp"
+            android:textColor="@color/textColor"
+            android:textSize="@dimen/home_date_size"
+            android:visibility="gone" />
+
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/watchedBadge"
             style="@style/Widget.Movynex.WatchedBadge"

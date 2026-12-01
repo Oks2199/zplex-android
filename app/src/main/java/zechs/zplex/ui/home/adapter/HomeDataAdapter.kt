@@ -5,6 +5,8 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.ListAdapter
 import zechs.zplex.R
 import zechs.zplex.databinding.ItemHeadingBinding
+import zechs.zplex.databinding.ItemHomeActionsBinding
+import zechs.zplex.databinding.ItemHomeHeadingBinding
 import zechs.zplex.databinding.ItemAttributionBinding
 import zechs.zplex.databinding.ItemDiscoveryHeadingBinding
 import zechs.zplex.databinding.ItemListBinding
@@ -20,8 +22,16 @@ class HomeDataAdapter(
     ): HomeViewHolder {
 
         return when (viewType) {
-            R.layout.item_heading -> HomeViewHolder.HeadingViewHolder(
+            R.layout.item_heading -> HomeViewHolder.PlainHeadingViewHolder(
                 ItemHeadingBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+            )
+            R.layout.item_home_heading -> HomeViewHolder.HeadingViewHolder(
+                ItemHomeHeadingBinding.inflate(LayoutInflater.from(parent.context), parent, false),
+                homeClickListener
+            )
+            R.layout.item_home_actions -> HomeViewHolder.ActionsViewHolder(
+                ItemHomeActionsBinding.inflate(LayoutInflater.from(parent.context), parent, false),
+                homeClickListener
             )
             R.layout.item_attribution -> HomeViewHolder.AttributionViewHolder(
                 ItemAttributionBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -46,6 +56,9 @@ class HomeDataAdapter(
         val item = getItem(position)
 
         when (holder) {
+            is HomeViewHolder.PlainHeadingViewHolder ->
+                holder.bind(item as HomeDataModel.Header)
+
             is HomeViewHolder.HeadingViewHolder ->
                 holder.bind(item as HomeDataModel.Header)
 
@@ -54,6 +67,9 @@ class HomeDataAdapter(
 
             is HomeViewHolder.DiscoveryTitleViewHolder ->
                 holder.bind(item as HomeDataModel.DiscoveryTitle)
+
+            is HomeViewHolder.ActionsViewHolder ->
+                holder.bind(item as HomeDataModel.Actions)
 
             is HomeViewHolder.ListViewHolder -> {
                 when (item) {
@@ -67,10 +83,13 @@ class HomeDataAdapter(
     }
 
     override fun getItemViewType(position: Int): Int {
-        return when (getItem(position)) {
-            is HomeDataModel.Header -> R.layout.item_heading
+        return when (val item = getItem(position)) {
+            is HomeDataModel.Header -> if (item.section.genre != null ||
+                item.section == HomeDataModel.Section.MY_PLATFORMS
+            ) R.layout.item_home_heading else R.layout.item_heading
             is HomeDataModel.Attribution -> R.layout.item_attribution
             is HomeDataModel.DiscoveryTitle -> R.layout.item_discovery_heading
+            is HomeDataModel.Actions -> R.layout.item_home_actions
             is HomeDataModel.Media -> R.layout.item_list
             is HomeDataModel.Banner -> R.layout.item_list
             is HomeDataModel.Watched -> R.layout.item_list

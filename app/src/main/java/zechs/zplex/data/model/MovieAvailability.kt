@@ -39,17 +39,8 @@ object MovieAvailabilityMapper {
         watchProviders: MovieWatchProvidersResponse?,
         today: LocalDate = LocalDate.now()
     ): MovieAvailability {
-        val frenchDates = releaseDates?.results
-            ?.firstOrNull { it.countryCode == TMDB_REGION }
-            ?.releaseDates
-            .orEmpty()
-
-        val recentTheatricalDate = frenchDates
-            .asSequence()
-            .filter { it.type in THEATRICAL_TYPES }
-            .mapNotNull { parseTmdbDate(it.releaseDate) }
-            .filter { !it.isAfter(today) && !it.isBefore(today.minusDays(RECENT_THEATRICAL_DAYS)) }
-            .maxOrNull()
+        val recentTheatricalDate = frenchTheatricalDate(releaseDates, today)
+            ?.takeUnless { it.isBefore(today.minusDays(RECENT_THEATRICAL_DAYS)) }
 
         val watchAvailability = WatchAvailabilityMapper.map(watchProviders)
 
@@ -61,6 +52,17 @@ object MovieAvailabilityMapper {
             tmdbLink = watchAvailability.tmdbLink
         )
     }
+
+    fun frenchTheatricalDate(
+        releaseDates: MovieReleaseDatesResponse?,
+        today: LocalDate = LocalDate.now()
+    ): LocalDate? = releaseDates?.results.orEmpty().asSequence()
+        .filter { it.countryCode == TMDB_REGION }
+        .flatMap { it.releaseDates.asSequence() }
+        .filter { it.type in THEATRICAL_TYPES }
+        .mapNotNull { parseTmdbDate(it.releaseDate) }
+        .filterNot { it.isAfter(today) }
+        .maxOrNull()
 
     private fun parseTmdbDate(value: String): LocalDate? = try {
         LocalDate.parse(value.take(10))

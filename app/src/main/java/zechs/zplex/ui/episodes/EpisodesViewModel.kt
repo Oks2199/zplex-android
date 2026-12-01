@@ -12,6 +12,7 @@ import androidx.work.WorkManager
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -20,7 +21,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
@@ -35,8 +35,6 @@ import zechs.zplex.data.local.offline.OfflineShowDao
 import zechs.zplex.data.model.MediaType
 import zechs.zplex.data.model.WatchAvailability
 import zechs.zplex.data.model.WatchAvailabilityMapper
-import zechs.zplex.data.model.drive.DriveFile
-import zechs.zplex.data.model.drive.File
 import zechs.zplex.data.model.entities.WatchedShow
 import zechs.zplex.data.model.offline.OfflineEpisode
 import zechs.zplex.data.model.tmdb.entities.Episode
@@ -54,7 +52,7 @@ import zechs.zplex.utils.ext.deleteIfExistsSafely
 import zechs.zplex.utils.ext.ifNullOrEmpty
 import zechs.zplex.utils.state.Resource
 import zechs.zplex.utils.util.Converter
-import zechs.zplex.utils.util.DriveApiQueryBuilder
+import java.io.File
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -171,8 +169,7 @@ class EpisodesViewModel @Inject constructor(
                         providers.body().takeIf { providers.isSuccessful }
                     ).takeIf { it.hasInformation }
                 )
-                emit((handleSeasonResponse(tmdbId, tmdbSeason)))
-                getLastWatchedEpisode(tmdbId, seasonNumber)
+                emit(handleSeasonResponse(tmdbId, tmdbSeason))
             } else {
                 _seasonAvailability.postValue(null)
                 val offlineSeason = offlineSeasonDao.getSeasonById(tmdbId, seasonNumber)
@@ -183,12 +180,13 @@ class EpisodesViewModel @Inject constructor(
                     val type = object : TypeToken<SeasonResponse?>() {}.type
                     val season: SeasonResponse = gson.fromJson(offlineSeason.json, type)
                     val responseSeason = Response.success(season)
-                    emit((handleSeasonResponse(tmdbId, responseSeason)))
-                    getLastWatchedEpisode(tmdbId, seasonNumber)
+                    emit(handleSeasonResponse(tmdbId, responseSeason))
                 } else {
                     emit(Resource.Error(context.getString(R.string.no_internet_connection)))
                 }
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             e.printStackTrace()
             emit(Resource.Error(e.message ?: context.getString(R.string.unknown_error)))
@@ -204,43 +202,34 @@ class EpisodesViewModel @Inject constructor(
         if (episodes is Resource.Success) {
             val episodesDataModel = episodes.data!!.toMutableList()
             val watchedMap = watched.distinctBy { it.episodeNumber }.associateBy { it.episodeNumber }
-            val offlineMap = offline.associate { episode ->
-                "S%02dE%02d".format(episode.seasonNumber, episode.episodeNumber) to episode.filePath
-            }
+            val offlineMap = offline.filter { File(it.filePath).isFile }.associateBy { it.episodeNumber }
 
             episodesDataModel.forEachIndexed { index, episode ->
-                watchedMap[episode.episode_number]?.let { watchedShow ->
-                    val newProgress = if (watchedShow.hasFinished()) 100 else watchedShow.watchProgress()
-                    Log.d(TAG, "Updating watched progress for ${episode.name} to $newProgress")
-                    episodesDataModel[index] = episode.copy(progress = newProgress)
-                }
-
-                offlineMap[getEpisodePattern(episode)]?.let { offlinePath ->
-                    Log.d(TAG, "Updating file for ${episode.name} to offline file")
-                    episodesDataModel[index] = episodesDataModel[index].copy(fileId = offlinePath, offline = true)
-                }
-                (episodesDataModel[index])
-                    .takeIf { it.fileId != null }
-                    ?.let {
-                        val isOffline = it.fileId!!.startsWith(context.filesDir.path)
-                        _playlist.add(
-                            Show(
-                                tmdbId = tmdbId,
-                                title = showName!!,
-                                posterPath = showPoster,
-                                fileId = it.fileId,
-                                // ideally this should be check to filesDir
-                                offline = isOffline,
-                                episode = episode,
-                                seasonNumber = it.season_number,
-                                episodeNumber = it.episode_number,
-                                episodeTitle = it.name
-                            )
+                val progress = watchedMap[episode.episode_number]?.let { watchedShow ->
+                    if (watchedShow.hasFinished()) 100 else watchedShow.watchProgress()
+                } ?: 0
+                val localFile = offlineMap[episode.episode_number]?.filePath
+                val availableEpisode = episode.copy(
+                    progress = progress,
+                    fileId = localFile ?: episode.fileId,
+                    offline = localFile != null
+                )
+                episodesDataModel[index] = availableEpisode
+                availableEpisode.fileId?.let { fileId ->
+                    _playlist.add(
+                        Show(
+                            tmdbId = tmdbId,
+                            title = showName.orEmpty(),
+                            posterPath = showPoster,
+                            fileId = fileId,
+                            offline = availableEpisode.offline,
+                            episode = availableEpisode,
+                            seasonNumber = episode.season_number,
+                            episodeNumber = episode.episode_number,
+                            episodeTitle = episode.name
                         )
-                        if (isOffline) {
-                            Log.d(TAG, "Marked episode ${it.episode_number} as offline")
-                        }
-                    }
+                    )
+                }
             }
 
             _seasonLibrarySummary.postValue(
@@ -276,24 +265,18 @@ class EpisodesViewModel @Inject constructor(
         tmdbId: Int,
         response: Response<seasonResponseTmdb>
     ): Resource<List<Episode>> {
-        if (response.body() != null) {
-            val result = response.body()!!
-            val seasonDataModel = mutableListOf<Episode>()
+        val season = response.body() ?: return Resource.Error(response.message())
+        _seasonHeader.postValue(createSeasonHeader(season))
+        val episodes = season.episodes.orEmpty()
+        if (episodes.isEmpty()) return Resource.Success(emptyList())
 
-            _seasonHeader.postValue(createSeasonHeader(result))
-
-            if (!result.episodes.isNullOrEmpty()) {
-                val savedShow = tmdbRepository.fetchShowById(tmdbId)
-                if (savedShow?.fileId != null) {
-                    handleSeasonFolder(result, savedShow.fileId, seasonDataModel)
-                } else {
-                    handleDefaultMapping(result.episodes, seasonDataModel)
-                }
-            }
-
-            return Resource.Success(seasonDataModel.toList())
-        }
-        return Resource.Error(response.message())
+        val driveFiles = tmdbRepository.fetchShowById(tmdbId)?.fileId?.let { folderId ->
+            driveRepository.getSeasonEpisodeFiles(folderId, season.season_number ?: 0)
+        }.orEmpty()
+        return Resource.Success(episodes.map { episode ->
+            val file = driveFiles[episode.episode_number]?.lastOrNull()
+            episode.copy(fileId = file?.id, fileSize = file?.humanSize)
+        })
     }
 
     private fun createSeasonHeader(result: seasonResponseTmdb): SeasonHeader {
@@ -343,151 +326,8 @@ class EpisodesViewModel @Inject constructor(
         )
     }
 
-    private suspend fun handleSeasonFolder(
-        result: seasonResponseTmdb,
-        showFolderId: String,
-        seasonDataModel: MutableList<Episode>
-    ) {
-        val seasonFolderName = "Season ${result.season_number}"
-        val seasonFolder = findSeasonFolder(showFolderId, seasonFolderName)
-
-        if (seasonFolder != null) {
-            handleEpisodesInFolder(result.episodes!!, seasonFolder.id, seasonDataModel)
-        } else {
-            Log.d(TAG, "No folder found with name \"$seasonFolderName\"")
-            handleDefaultMapping(result.episodes!!, seasonDataModel)
-        }
-    }
-
-    private suspend fun findSeasonFolder(
-        showFolderId: String,
-        seasonFolderName: String
-    ): DriveFile? {
-        val filesInShowFolder = driveRepository.getAllFilesInFolder(
-            queryBuilder = DriveApiQueryBuilder()
-                .inParents(showFolderId)
-                .mimeTypeEquals("application/vnd.google-apps.folder")
-                .trashed(false)
-        )
-
-        if (filesInShowFolder is Resource.Success && filesInShowFolder.data != null) {
-            return filesInShowFolder.data
-                .firstOrNull { it.name.equals(seasonFolderName, true) }
-                ?.toDriveFile()
-        }
-        return null
-    }
-
-    private suspend fun handleEpisodesInFolder(
-        episodes: List<Episode>,
-        seasonFolderId: String,
-        seasonDataModel: MutableList<Episode>
-    ) {
-        val episodesInFolder = driveRepository.getAllFilesInFolder(
-            queryBuilder = DriveApiQueryBuilder()
-                .inParents(seasonFolderId)
-                .mimeTypeNotEquals("application/vnd.google-apps.folder")
-                .trashed(false)
-        )
-
-        if (episodesInFolder is Resource.Success && episodesInFolder.data != null) {
-            processMatchingEpisodes(episodes, episodesInFolder.data, seasonDataModel)
-        } else {
-            Log.d(TAG, "No files found in season folder")
-            handleDefaultMapping(episodes, seasonDataModel)
-        }
-    }
-
-    private fun processMatchingEpisodes(
-        episodes: List<Episode>,
-        filesInFolder: List<File>,
-        seasonDataModel: MutableList<Episode>
-    ) {
-        val episodeMap = buildEpisodeMap(
-            filesInFolder.map { it.toDriveFile() }.filter { it.isVideoFile }
-        )
-
-        var match = 0
-        episodes.forEach { episode ->
-            val matchingEpisode = findMatchingEpisode(episode, episodeMap)
-            if (matchingEpisode == null) {
-                Log.d(TAG, "No matching file found for episode ${getEpisodePattern(episode)}")
-                seasonDataModel.add(episode.copy(fileId = null))
-            } else {
-                Log.d(TAG, "Found matching file for episode ${getEpisodePattern(episode)}")
-                seasonDataModel.add(
-                    episode.copy(
-                        fileId = matchingEpisode.id,
-                        fileSize = matchingEpisode.humanSize
-                    )
-                )
-                match++
-            }
-        }
-        Log.d(TAG, "Matched $match out of ${episodes.size} episodes")
-    }
-
-
-    private fun buildEpisodeMap(foundEpisodes: List<DriveFile>): Map<String, DriveFile> {
-        val episodeMap = mutableMapOf<String, DriveFile>()
-        for (file in foundEpisodes) {
-            extractEpisodeFormat(file.name)?.let {
-                episodeMap[it] = file
-            }
-        }
-        return episodeMap
-    }
-
-    private fun findMatchingEpisode(
-        episode: Episode,
-        episodeMap: Map<String, DriveFile>
-    ): DriveFile? {
-        val episodePattern = getEpisodePattern(episode)
-        return episodeMap[episodePattern]
-    }
-
-    fun getEpisodePattern(episode: Episode): String {
-        return "S%02dE%02d".format(episode.season_number, episode.episode_number)
-    }
-
-    private fun extractEpisodeFormat(fileName: String): String? {
-        try {
-            val regex = Regex("""S(\d{2})E(\d+)""", RegexOption.IGNORE_CASE)
-            val matchResult = regex.find(fileName)
-            return matchResult?.value
-        } catch (e: IndexOutOfBoundsException) {
-            Log.d(TAG, "No match found for $fileName")
-            e.printStackTrace()
-        }
-        return null
-    }
-
-    private fun handleDefaultMapping(
-        episodes: List<Episode>,
-        seasonDataModel: MutableList<Episode>
-    ) {
-        Log.d(TAG, "Mapping attempt failed, using default")
-        episodes.forEach { episode ->
-            seasonDataModel.add(episode.copy(fileId = null))
-        }
-    }
-
-    private val _lastEpisode = MutableStateFlow<Episode?>(null)
-    val lastEpisode = _lastEpisode.asStateFlow()
-
-    private suspend fun getLastWatchedEpisode(tmdbId: Int, seasonNumber: Int) {
-        watchedRepository.getLastWatchedEpisode(tmdbId, seasonNumber)
-            .stateIn(viewModelScope)
-            .collect { last ->
-                if (last == null) {
-                    _lastEpisode.value = null
-                } else {
-                    _lastEpisode.value = (episodesWithWatched.value as? Resource.Success)?.data
-                        ?.firstOrNull { it.episode_number == last.episodeNumber }
-                        ?.takeIf { it.fileId != null }
-                }
-            }
-    }
+    fun getEpisodePattern(episode: Episode): String =
+        String.format(Locale.ROOT, "S%02dE%02d", episode.season_number, episode.episode_number)
 
     fun startDownload(episode: Episode, title: String) {
         episode.fileId ?: kotlin.run {

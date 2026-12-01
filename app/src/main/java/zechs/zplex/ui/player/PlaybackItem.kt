@@ -54,7 +54,7 @@ data class GsonPlaybackItem(
     val episodeTitle: String?,
 ) {
     fun toPlaybackItem(): PlaybackItem {
-        return if (seasonNumber != null && episodeNumber != null && episodeTitle != null) {
+        return if (seasonNumber != null && episodeNumber != null && episode != null) {
             Show(
                 tmdbId,
                 title,
@@ -63,7 +63,7 @@ data class GsonPlaybackItem(
                 offline,
                 null,
                 null,
-                episode!!,
+                episode,
                 seasonNumber,
                 episodeNumber,
                 episodeTitle

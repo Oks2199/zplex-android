@@ -10,8 +10,11 @@ import zechs.zplex.databinding.ItemMediaBinding
 class MediaAdapter(
     val rating: Boolean = false,
     val mediaOnLongClick: ((Media) -> Unit)? = null,
+    val posterStyle: PosterStyle = PosterStyle.DEFAULT,
     val mediaOnClick: (Media) -> Unit
 ) : ListAdapter<Media, MediaViewHolder>(MediaItemDiffCallback()) {
+
+    enum class PosterStyle { DEFAULT, RANKED, CINEMA }
 
     private var watchedMovieIds = emptySet<Int>()
 
@@ -40,7 +43,14 @@ class MediaAdapter(
         holder: MediaViewHolder, position: Int
     ) {
         val media = getItem(position)
-        holder.bind(media, isWatched(media))
+        holder.bind(media, isWatched(media), position)
+    }
+
+    override fun onCurrentListChanged(previousList: List<Media>, currentList: List<Media>) {
+        super.onCurrentListChanged(previousList, currentList)
+        if (posterStyle == PosterStyle.RANKED && previousList.isNotEmpty()) {
+            notifyItemRangeChanged(0, currentList.size)
+        }
     }
 
     override fun onBindViewHolder(holder: MediaViewHolder, position: Int, payloads: MutableList<Any>) {
