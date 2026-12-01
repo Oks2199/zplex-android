@@ -2,6 +2,25 @@
 
 Dernière mise à jour : 1er décembre 2026
 
+## Movynex 1.0.11 et cast vers le décodeur Orange TV 6
+
+- La résolution DNS inverse effectuée par NanoHTTPD avant de répondre au décodeur retardait le chargement du flux de plus de cinq secondes. Le relais utilise désormais l’adresse IP du récepteur. Le chargement DLNA dispose d’un délai plus long et la reprise attend que le récepteur indique que la lecture a démarré.
+- Le relais Movynex compilé, lancé depuis le PC avec un clip MP4 local, a été vérifié sur le décodeur. Il a accepté le lien en 188 ms et la lecture a repris à 4 secondes. Le décodeur a ensuite indiqué une position de 5,320 secondes. La validation depuis l’application téléphone avec un fichier Google Drive reste à faire.
+- Téléphone, ARM64 et code 18. `H:\Downloads\Movynex-1.0.11-code18.apk` (40 733 436 octets). SHA-256 `DCCD6AE270E2FC83E46F55F8133D42A94530C254B2A93FDD20745E3E478A6295`.
+- Fire TV, ARMv7 et code 20. `H:\Downloads\Movynex-1.0.11-FireTV-ARMv7-code20.apk` (37 834 020 octets). SHA-256 `8E50CDB7D6241BF28D28FF827C0C87E1A7DC5CD8E678ABF695405E564F6227F5`.
+- Les 37 tests unitaires passent sur chaque variante release. Le lint ne relève aucune erreur. Les identifiants, architectures, versions, certificats v2, paramètres privés, bibliothèques MPV et alignements ZIP sont vérifiés. Le téléphone utilise le [workflow de signature Cursed Crew](https://github.com/Oks2199/zplex-android/actions/runs/46694961478).
+
+## Livraison 1.0.10 avec cast depuis le téléphone
+
+- **Caster** ouvre le même panneau depuis la fiche film, les épisodes disponibles et le lecteur. Le cast direct cible Google Cast et les récepteurs DLNA détectés.
+- Le transfert depuis le lecteur utilise la position en cours. Le téléphone relaie un seul fichier à l’appareil choisi, conserve le jeton Drive et enregistre la progression remontée par le récepteur.
+- Téléphone, ARM64 et code 17. `H:\Downloads\Movynex-1.0.10-code17.apk` (40 733 436 octets). SHA-256 `0E6F6931CE2D23201418353529D8C571041241450E6FCB380906CFADD47AE9C2`.
+- Fire TV, ARMv7 et code 19. `H:\Downloads\Movynex-1.0.10-FireTV-ARMv7-code19.apk` (37 834 020 octets). SHA-256 `72001FBFB474B41D0469A1E895C58DFAEBB19F00F6BEE6A64F9F0D11CC09EF0F`.
+- Les 37 tests unitaires passent sur chaque variante release. Le lint ne relève aucune erreur. Les identifiants, signatures v2, ABI, paramètres privés, MPV, alignements ZIP et empreintes des copies ont été vérifiés. La signature Cursed Crew provient du [workflow ponctuel](https://github.com/Oks2199/zplex-android/actions/runs/46669954970). Les anciennes APK ont été archivées avec des empreintes identiques.
+- Le Fire Stick a installé la 1.0.10 code 19 par-dessus la 1.0.9 code 18 le 1er décembre 2026. L’empreinte de l’APK installée et celle du fichier transféré dans `Download` correspondent à l’APK livrée. La date de première installation est conservée.
+- Sur le Fire Stick, l’accueil et la rangée Continuer la lecture s’affichent, les onglets Films et Séries répondent dans Bibliothèque et Ma liste, et la lecture d’un film Drive, sa pause et sa reprise ont été vérifiées. Le Stick a été laissé sur l’accueil.
+- Le cast sur Chromecast et le cast direct vers un Fire Stick sans Movynex TV restent à vérifier ou à résoudre.
+
 ## Livraison 1.0.9 codes 16 et 18
 
 - L'APK téléphone `H:\Downloads\Movynex-1.0.9-code16.apk` pèse 39 517 031 octets. Son empreinte SHA-256 est `5C57BBEB59D32B47EEAA688E7B6AB21EDD5CC07FCAC8ABAC1CE7BC5F3D186D70`.
@@ -337,7 +356,7 @@ Cette décision a évolué le 13 septembre 2026 : l'utilisateur a validé une vr
 - Projet : **Movynex Personal**.
 - Client : **Movynex Android**.
 - Client ID et Client Secret existants conservés et absents de Git.
-- Scope Google Drive : `https://www.googleapis.com/auth/drive.readonly`.
+- Scopes Google Drive : `https://www.googleapis.com/auth/drive.readonly` pour la lecture et `https://www.googleapis.com/auth/drive.appdata` pour le profil partagé.
 - URI de redirection : `http://127.0.0.1:53682/`.
 - Audience externe, statut **In production** depuis le 11 septembre 2026.
 - L'expiration automatique des autorisations au bout de sept jours liée au mode Testing ne s'applique plus aux nouvelles autorisations.
@@ -391,7 +410,8 @@ Cette décision a évolué le 13 septembre 2026 : l'utilisateur a validé une vr
 
 ## Validation restante
 
-- Essayer la 1.0.9 sur téléphone. Installer le code 16 sur le Stick et vérifier le **M** dans X-plore et le lanceur Fire OS.
+- Essayer le cast depuis la 1.0.11 sur le téléphone avec un fichier Google Drive, notamment la reprise sur le Décodeur TV 6 d’Orange.
+- Vérifier le transfert et la reprise sur un récepteur Google Cast physique.
 - Ne reprendre le chantier bilingue de `LANGUAGE_AUDIT.md` que si le besoin familial évolue.
 
 ## Dette et améliorations futures

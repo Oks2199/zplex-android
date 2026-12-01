@@ -49,8 +49,8 @@ android {
         applicationId = "com.cursedcrew.movynex"
         minSdk = 31
         targetSdk = 36
-        versionCode = if (fireTvRelease) 18 else 16
-        versionName = "1.0.9"
+        versionCode = if (fireTvRelease) 20 else 18
+        versionName = "1.0.11"
 
         buildConfigField("String", "TMDB_API_KEY", "\"${tmdbApiKey}\"")
         buildConfigField("String", "OMDB_API_KEY", "\"${omdbApiKey}\"")
@@ -189,6 +189,8 @@ dependencies {
 
     // Media Session
     implementation("androidx.media:media:$mediaVersion")
+    implementation("com.google.android.gms:play-services-cast-framework:22.3.0")
+    implementation("org.nanohttpd:nanohttpd:2.3.1")
 
     // --- AndroidX Core ---
     implementation("androidx.core:core-ktx:$kotlinCoreVersion")

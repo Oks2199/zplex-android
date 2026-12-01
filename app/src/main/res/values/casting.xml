@@ -1,0 +1,14 @@
+<resources>
+    <string name="cast_video">Caster</string>
+    <string name="cast_choose_device">Caster sur un appareil</string>
+    <string name="cast_device_protocol">%1$s (%2$s)</string>
+    <string name="cast_searching">Recherche d’appareils sur ton réseau…</string>
+    <string name="cast_no_devices">Aucun appareil trouvé. Vérifie que le téléphone et la télé sont sur le même réseau.</string>
+    <string name="cast_connecting">Connexion à %1$s…</string>
+    <string name="cast_playing_on">Cast en cours sur %1$s</string>
+    <string name="cast_stop">Arrêter le cast</string>
+    <string name="cast_local_playback">Lire sur ce téléphone</string>
+    <string name="cast_failed">Impossible de caster cette vidéo sur %1$s. Vérifie que l’appareil est disponible et que le format est compatible.</string>
+    <string name="cast_seek_failed">Cet appareil n’a pas pu reprendre à la position actuelle.</string>
+    <string name="cast_disconnected">La connexion à %1$s a été interrompue.</string>
+</resources>

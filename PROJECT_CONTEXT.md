@@ -19,7 +19,7 @@ Reprends le projet Movynex dans F:\Developpement\zplex-android. Lis entièrement
 
 ## Objectif et périmètre
 
-Movynex est un fork familial privé de ZPlex. L'application parcourt une vidéothèque Google Drive, enrichit les titres avec TMDB et OMDb, puis lit les vidéos avec MPV. Elle est prévue pour deux ou trois utilisateurs connus et n'est pas destinée au Google Play Store.
+Movynex est une application familiale issue de ZPlex. Son dépôt source est public et les APK préconfigurées restent réservées à la famille. L'application parcourt une vidéothèque Google Drive, enrichit les titres avec TMDB et OMDb, puis lit les vidéos avec MPV. Elle est prévue pour deux ou trois utilisateurs connus et n'est pas destinée au Google Play Store.
 
 Le dépôt d'origine reste crédité et la licence MIT doit être conservée. Les noms techniques historiques peuvent rester internes, mais aucun ancien nom ZPlex ne doit être visible dans l'expérience Movynex.
 
@@ -48,7 +48,7 @@ Un push applicatif sur `main` déclenche les tests et la construction. Il faut l
 - Package téléphone installé : `com.cursedcrew.movynex`
 - Namespace Kotlin historique : `zechs.zplex`
 - Projet Gradle : `Movynex`
-- Version livrée sur téléphone : `versionCode = 16`, `versionName = 1.0.9`
+- Version de référence sur téléphone : `versionCode = 18`, `versionName = 1.0.11`
 - Android minimum : API 31
 - Android cible et compilation : API 36
 - Architecture distribuée : `arm64-v8a`
@@ -159,11 +159,9 @@ Le Fire TV Stick 4K Max de deuxième génération fonctionne sous Fire OS 8 (And
 .\gradlew.bat -PmovynexFireTv=true :app:testFireTvReleaseUnitTest :app:assembleFireTvRelease :app:lintFireTvRelease
 ```
 
-La variante non débogable `fireTvRelease` produit une APK `armeabi-v7a` dans `app\build\outputs\apk\fireTv\release\`. Elle garde le package installé `com.cursedcrew.movynex.firetv.debug` et le certificat du keystore local utilisé pour les précédentes APK Fire TV. L'empreinte SHA-256 de ce certificat est `08c9155d9faffd5438f652b8f60ae066c30dadf1c71623d6203d31e579b91b72`. Le suffixe de l'identifiant est interne. La version affichée est `1.0.9` et le code 18 succède au code 17. L'APK conserve l'entrée pour le lanceur TV.
+La variante non débogable `fireTvRelease` produit une APK `armeabi-v7a` dans `app\build\outputs\apk\fireTv\release\`. Elle garde le package installé `com.cursedcrew.movynex.firetv.debug` et le certificat du keystore local utilisé pour les précédentes APK Fire TV. L'empreinte SHA-256 de ce certificat est `08c9155d9faffd5438f652b8f60ae066c30dadf1c71623d6203d31e579b91b72`. Le suffixe de l'identifiant est interne. La version affichée est `1.0.11` et le code 20 succède au code 19. L'APK conserve l'entrée pour le lanceur TV.
 
-Les APK 1.0.9 corrigées sont `H:\Downloads\Movynex-1.0.9-code16.apk` pour le téléphone et `H:\Downloads\Movynex-1.0.9-FireTV-ARMv7-code18.apk` pour le Stick. Les empreintes et le détail des validations figurent dans `progress.md`.
-
-Les anciennes APK retirées de ces dossiers de téléchargement sont conservées dans `dist/movynex-1.0.9-code16-18/anciens-apk/`, avec un relevé de leurs empreintes SHA-256.
+Les chemins de livraison de la 1.0.11 sont `H:\Downloads\Movynex-1.0.11-code18.apk` pour le téléphone et `H:\Downloads\Movynex-1.0.11-FireTV-ARMv7-code20.apk` pour le Stick. Les empreintes et le détail des validations figurent dans `progress.md`. Les APK remplacées sont archivées localement dans les dossiers de livraison sous `dist/`.
 
 L'interface TV est sélectionnée par le mode télévision d'Android. Les ressources `layout-television` et `values-television` sont communes à la variante Fire TV et au debug standard lancé sur un émulateur Android TV. Une barre horizontale en haut regroupe Accueil, Bibliothèque, Ma liste, la recherche et les réglages. Le contour marque la cible de la télécommande et la pastille indique la destination ouverte. L'accueil TV utilise le visuel TMDB en paysage avec un dégradé et le bouton « Voir la fiche ». Le parcours de connexion 1.0.7 est décrit dans la section Google Cloud et OAuth.
 
@@ -179,7 +177,7 @@ Relier le PC et le Stick au même réseau, activer le débogage ADB dans les opt
 $adbFireTv = 'C:\Users\Utilisateur\AppData\Local\Android\Sdk\platform-tools\adb.exe'
 $cibleFireTv = 'ADRESSE_IP_DU_STICK:5555'
 & $adbFireTv connect $cibleFireTv
-& $adbFireTv -s $cibleFireTv install --no-streaming -r 'H:\Downloads\Movynex-1.0.9-FireTV-ARMv7-code18.apk'
+& $adbFireTv -s $cibleFireTv install --no-streaming -r 'H:\Downloads\Movynex-1.0.11-FireTV-ARMv7-code20.apk'
 ```
 
 L'option `-r` remplace la version installée en conservant ses données. Sur le Stick, cette méthode a installé la 1.0.7 (code 13) en conservant la date de première installation. Le partage Web de X-plore avait refusé l'accès aux dossiers avec une erreur 403 « Fonction Premium » ; la mise à jour via ADB a fonctionné.
@@ -222,7 +220,7 @@ Le bouton **Run workflow** (`workflow_dispatch`) peut aussi lancer la constructi
 
 ### Signature Cursed Crew des APK téléphone préconfigurées
 
-Compiler la release téléphone localement avec les paramètres OAuth et retenir l'APK ARM64 non signée. Le programme `dist/movynex-1.0.7-signature/DetachedApkSignature.java` prépare les données du bloc v2 depuis l'APK et le certificat public extrait d'une release Cursed Crew vérifiée. Le workflow ponctuel reprend `.github/workflows/android.yml` sur une branche temporaire issue de `origin/main` et signe uniquement ces données, figées avec leur empreinte SHA-256. Récupérer la signature, compléter le bloc v2 en local avec la commande `finish`, puis vérifier l'APK avec `apksigner` et `zipalign`. Supprimer la branche temporaire après vérification. L'APK préconfigurée et les paramètres OAuth restent sur le PC. Les livraisons 1.0.7 à 1.0.9 sont consignées dans `progress.md`.
+Compiler la release téléphone localement avec les paramètres OAuth et retenir l'APK ARM64 non signée. Le programme local `dist/movynex-1.0.7-signature/DetachedApkSignature.java` prépare les données du bloc v2 depuis l'APK et le certificat public extrait d'une release Cursed Crew vérifiée. Le workflow ponctuel reprend `.github/workflows/android.yml` sur une branche temporaire issue de `origin/main` et signe uniquement ces données, figées avec leur empreinte SHA-256. Récupérer la signature, compléter le bloc v2 en local avec la commande `finish`, puis vérifier l'APK avec `apksigner` et `zipalign`. Supprimer la branche temporaire après vérification. L'APK préconfigurée et les paramètres OAuth restent sur le PC. Les livraisons sont consignées dans `progress.md`.
 
 Le workflow utilise les six secrets suivants :
 
@@ -422,6 +420,16 @@ La 1.0.8 conserve les tendances mondiales de la semaine sous forme de Top 10, le
 
 Les genres de l'accueil ouvrent des grilles paginées avec les filtres Tout, Films et Séries. Les films et séries utilisent leurs identifiants de genre TMDB respectifs. Lorsque TMDB ne définit pas de genre TV correspondant, Movynex utilise des mots-clés selon les métadonnées disponibles. Les rangées tendances, cinéma et streaming sont mises en cache une heure. Le cache des genres et du catalogue des plateformes dure un jour. Sur TV, les raccourcis se trouvent sous « À découvrir ».
 
+## Cast depuis le téléphone
+
+Les fiches de film et d’épisode, les cartes d’épisodes et la barre du lecteur ouvrent le même panneau **Caster sur un appareil** pour les fichiers Drive ou hors ligne. Le lecteur transmet la position actuelle ou la position enregistrée depuis une fiche. La session de cast direct appartient au lecteur du téléphone et s’arrête quand on quitte ce lecteur.
+
+- Google Cast utilise le SDK Android Sender et le récepteur par défaut de Google. Le SDK 22.3.0 est compatible avec la configuration API 36 du projet. Le SDK 23.0.0 demande une version de MediaRouter qui requiert l’API de compilation 37 et AGP 9.1. [Intégration Google Cast](https://developers.google.com/cast/docs/android_sender/integrate)
+- Le DLNA utilise la découverte SSDP et les commandes UPnP AVTransport. Le TV 6 doit annoncer un MediaRenderer pour apparaître dans la liste. La présence du Médiacenter et la lecture de dossiers réseau seules ne valident pas le lancement de la vidéo depuis le téléphone. [Aide Orange](https://assistance.orange.fr/tv-decodeur/tous-les-decodeurs/installer-et-utiliser/multimedia-et-divertissement/acceder-aux-contenus-multimedias-de-votre-foyer-mediacenter/mediacenter-projeter-les-contenus-de-votre-mobile-sur-votre-tv_302819-838930)
+- Le cast direct vers un Fire Stick sans Movynex TV reste à résoudre. Amazon Fling disposait d’un lecteur intégré à Fire TV. Amazon a arrêté ce service le 5 mars 2026 et a confirmé son retrait pour Fire OS 6 et les versions ultérieures. Son remplaçant, Matter Casting, exige une application réceptrice sur le Fire TV et une attestation propre à l’application émettrice. [Arrêt de Fling](https://community.amazondeveloper.com/t/amazon-fling-discontinuation-matter-casting-replacement/10339/3) · [Intégration Matter Casting](https://developer.amazon.com/docs/fire-tv/overview-of-matter-casting)
+- Pour le cast direct, le téléphone sert un seul média pendant la session sur une URL aléatoire accessible uniquement à l’adresse du récepteur. Les requêtes HTTP par plages permettent l’avance sans téléchargement complet. Les requêtes vers Google Drive gardent le jeton OAuth sur le téléphone. [Téléchargement partiel Drive](https://developers.google.com/workspace/drive/api/guides/manage-downloads#partial_download)
+- Depuis la 1.0.11, le relais utilise l’adresse IP numérique du récepteur pour éviter la résolution DNS inverse de NanoHTTPD. Le contrôleur DLNA prolonge le délai de chargement du flux, attend l’état `PLAYING` avant de chercher la position de reprise et traite l’erreur signalée par le récepteur.
+
 ## Conventions de nommage des médias
 
 Films, directement dans le dossier choisi :
@@ -475,7 +483,9 @@ La migration SAF a été abandonnée pour la release : le fournisseur Google Dri
 
 ## État à reprendre
 
-La version livrée est Movynex 1.0.9, code 16 sur téléphone et code 18 sur Fire TV. Elle reprend la lecture directe des épisodes et leur défilement sur TV introduits au commit `bfe40a5`, conserve le **M** de l'icône Fire TV et supprime le halo autour des onglets sélectionnés et ciblés. Les APK signées et les validations sont consignées dans `progress.md`.
+La version de référence est Movynex 1.0.11, code 18 sur téléphone et code 20 sur Fire TV. Elle corrige le lancement et la reprise du cast DLNA introduit dans la 1.0.10. La livraison et les validations sont consignées dans `progress.md`.
+
+La 1.0.9 reprend la lecture directe des épisodes et leur défilement sur TV introduits au commit `bfe40a5`, conserve le **M** de l'icône Fire TV et supprime le halo autour des onglets sélectionnés et ciblés.
 
 La 1.0.7 ajoute l'interface TV, la connexion Drive via le navigateur, la synchronisation du profil et le badge « Vu ». Le 12 novembre 2026, l'utilisateur a confirmé son fonctionnement sur les deux appareils. La [pull request n°4](https://github.com/Oks2199/zplex-android/pull/4) a été fusionnée dans `main` au commit `a985779`.
 

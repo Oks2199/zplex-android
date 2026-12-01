@@ -76,14 +76,13 @@ class EpisodesFragment : Fragment() {
                     val startIndex = playlist.indexOfFirst { it.fileId == episode.fileId }
                     MPVActivity.playEpisodes(requireContext(), playlist, startIndex)
                 } else {
-                    televisionFocus = binding.rvList.rememberTelevisionFocus()
-                    episodeViewModel.setShowEpisode(
-                        episodesViewModel.tmdbId,
-                        episode.season_number,
-                        episode.episode_number
-                    )
-                    findNavController().navigateSafe(R.id.action_episodesListFragment_to_watchFragment)
+                    showEpisodeDetails(episode)
                 }
+            },
+            episodeOnCast = { episode ->
+                val playlist = episodesViewModel.playlist
+                val index = playlist.indexOfFirst { it.fileId == episode.fileId }
+                MPVActivity.playEpisodes(requireContext(), playlist, index, openCastPicker = true)
             },
             episodeOnLongPress = { episode ->
                 if (episode.fileId != null) {
@@ -97,6 +96,23 @@ class EpisodesFragment : Fragment() {
         )
 
     private var televisionFocus: TvListFocus? = null
+
+    private fun showEpisodeDetails(episode: Episode) {
+        televisionFocus = binding.rvList.rememberTelevisionFocus()
+        episodeViewModel.setShowEpisode(
+            episodesViewModel.tmdbId,
+            episode.season_number,
+            episode.episode_number,
+            episodesViewModel.playlist.firstOrNull { it.fileId == episode.fileId },
+        )
+        findNavController().navigateSafe(R.id.action_episodesListFragment_to_watchFragment)
+    }
+
+    private fun MaterialAlertDialogBuilder.withEpisodeDetails(episode: Episode) = apply {
+        if (!requireContext().isTelevision) {
+            setNeutralButton(R.string.view_details) { _, _ -> showEpisodeDetails(episode) }
+        }
+    }
 
     private fun showEpisodeOptionsDialog(episode: Episode) {
         val message = getString(
@@ -126,6 +142,7 @@ class EpisodesFragment : Fragment() {
             .setNegativeButton(getString(R.string.no)) { dialog, _ ->
                 dialog.dismiss()
             }
+            .withEpisodeDetails(episode)
             .showWithTelevisionFocus()
     }
 
@@ -145,6 +162,7 @@ class EpisodesFragment : Fragment() {
             .setNegativeButton(R.string.no) { dialog, _ ->
                 dialog.dismiss()
             }
+            .withEpisodeDetails(episode)
             .showWithTelevisionFocus()
     }
 

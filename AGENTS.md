@@ -31,7 +31,7 @@ Ce fichier contient les règles persistantes à respecter lors de toute modifica
 
 ## Version et compatibilité
 
-- Version livrée de référence : `versionName = 1.0.9`, code 16 sur téléphone et code 18 sur Fire TV.
+- Version de référence : `versionName = 1.0.11`, code 18 sur téléphone et code 20 sur Fire TV.
 - La release téléphone utilise l'API minimale 31 et `arm64-v8a`. La compilation et la cible sont à l'API 36.
 - Pour Fire OS 8, la release est activée avec `-PmovynexFireTv=true`. Elle utilise l'API minimale 30 et `armeabi-v7a`, et conserve l'identifiant `com.cursedcrew.movynex.firetv.debug` de l'installation Fire TV existante.
 - Incrémenter `versionCode` pour chaque APK destinée à remplacer une version déjà installée.

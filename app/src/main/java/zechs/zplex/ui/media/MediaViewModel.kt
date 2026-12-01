@@ -611,18 +611,16 @@ class MediaViewModel @Inject constructor(
         get() = _movieFile
 
     fun playMovie(movie: Movie, year: Int?, studio: String?) = viewModelScope.launch {
-        if (movie.fileId == null) {
-            _movieFile.postValue(Event(Resource.Error(context.getString(R.string.movie_not_found))))
-            return@launch
-        } else {
-            val title = "${movie.title}${if (year != null) " (${year})" else ""}"
-            val isOffline = movie.fileId.startsWith(context.filesDir.path)
-            val playerMovie = zechs.zplex.ui.player.Movie(
-                tmdbId, title, showPoster, movie.fileId, isOffline,
-                studio = studio
-            )
-            _movieFile.postValue(Event(Resource.Success(playerMovie)))
-        }
+        val item = moviePlaybackItem(movie, year, studio)
+        val response = if (item == null) Resource.Error(context.getString(R.string.movie_not_found))
+            else Resource.Success(item)
+        _movieFile.postValue(Event(response))
+    }
+
+    fun moviePlaybackItem(movie: Movie, year: Int?, studio: String?): zechs.zplex.ui.player.Movie? {
+        val fileId = movie.fileId ?: return null
+        val title = if (year == null) movie.title else "${movie.title} ($year)"
+        return zechs.zplex.ui.player.Movie(tmdbId, title, showPoster, fileId, isOfflineMovie(movie), studio = studio)
     }
 
     fun isOfflineMovie(movie: Movie): Boolean =

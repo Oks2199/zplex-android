@@ -12,6 +12,7 @@ import zechs.zplex.databinding.ItemEpisodeBinding
 class EpisodesAdapter(
     private val seasonHeader: View?,
     val episodeOnClick: (Episode) -> Unit,
+    val episodeOnCast: (Episode) -> Unit,
     val episodeOnLongPress: (Episode) -> Unit
 ) : ListAdapter<EpisodeRow, RecyclerView.ViewHolder>(EpisodeDiffCallback()) {
 

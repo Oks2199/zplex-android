@@ -57,6 +57,7 @@ interface DriveApi {
         @Path("fileId") fileId: String,
         @Header("Authorization")
         accessToken: String,
+        @Query("supportsAllDrives") supportsAllDrives: Boolean = true,
         @Query("fields")
         fields: String = "id, name, size, modifiedTime, md5Checksum, mimeType"
     ): FileResponse

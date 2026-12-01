@@ -2,15 +2,15 @@
 
 Movynex est une application Android privée destinée à parcourir et lire une vidéothèque familiale stockée sur Google Drive. Elle indexe les films et séries à partir de conventions de nommage, récupère les métadonnées auprès de TMDB et OMDb, puis utilise MPV pour la lecture.
 
-Le projet est un fork familial de [ZPlex](https://github.com/ZPlexLabs/zplex-android). Il n'est pas destiné à être publié sur le Google Play Store.
+Le dépôt source est un fork public de [ZPlex](https://github.com/ZPlexLabs/zplex-android). Les APK préconfigurées sont réservées à l’usage familial.
 
 Pour reprendre le développement dans une nouvelle conversation, lire intégralement et dans cet ordre [`AGENTS.md`](AGENTS.md), [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md), [`progress.md`](progress.md), puis ce `README.md`, avant toute action sur le projet.
 
 ## Version actuelle
 
-- Les APK 1.0.9 corrigées sont disponibles pour le téléphone (code 16) et le Fire TV (code 18). Elles incluent les correctifs de navigation à la télécommande et suppriment le halo des onglets Films et Séries sur TV.
-- L'APK téléphone se trouve dans `H:\Downloads\Movynex-1.0.9-code16.apk`.
-- L'APK Fire TV avec le **M** se trouve dans `H:\Downloads\Movynex-1.0.9-FireTV-ARMv7-code18.apk`. La copie dans `Download` sur le Stick et la mise à jour installée ont la même empreinte.
+- Movynex 1.0.11 corrige le démarrage du cast DLNA sur le Décodeur TV 6 d’Orange et attend le début de la lecture avant de reprendre à la position enregistrée.
+- APK téléphone, code 18 : `H:\Downloads\Movynex-1.0.11-code18.apk`.
+- APK Fire TV, code 20 : `H:\Downloads\Movynex-1.0.11-FireTV-ARMv7-code20.apk`.
 - Téléphone : Android 12 / API 31 minimum, ARM64, package `com.cursedcrew.movynex`, signature Cursed Crew.
 - Fire TV : Fire OS 8 (Android 11 / API 30), ARM 32 bits, package `com.cursedcrew.movynex.firetv.debug` conservé pour les mises à jour.
 - Google Drive : lecture des médias et synchronisation du profil dans l'espace privé de Movynex
@@ -44,6 +44,14 @@ Pour reprendre le développement dans une nouvelle conversation, lire intégrale
 ### Actualiser les informations mises en cache
 
 Les métadonnées et disponibilités externes sont mises en cache pour limiter les appels réseau. Dans les réglages, sélectionner **Éléments en cache** avec OK sur TV ou faire un appui long sur le compteur sur téléphone ouvre la confirmation permettant de vider ce cache. Si les métadonnées d'un film ou d'une série déjà indexé restent anciennes, retirer ensuite ce média de la bibliothèque par glissement puis relancer l'indexation. L'historique de lecture est conservé séparément.
+
+### Caster depuis le téléphone
+
+Depuis la 1.0.10, l’icône **Caster** ouvre **Caster sur un appareil** depuis le lecteur, la fiche d’un film ou d’un épisode disponible, et la liste des épisodes. Le téléphone et le récepteur doivent se trouver sur le même réseau.
+
+Le panneau recherche les Chromecast et téléviseurs compatibles Google Cast, ainsi que les récepteurs DLNA capables de recevoir une commande de lecture. Le récepteur doit savoir lire le format de la vidéo. Un MP4 en H.264/AAC est un point de départ pour les essais. L’avance et la reprise dépendent des commandes prises en charge par l’appareil. [Google Cast](https://developers.google.com/cast/docs/media) · [UPnP AVTransport](https://upnp.org/specs/av/UPnP-av-AVTransport-v1-Service.pdf)
+
+Sur le Décodeur TV 6 d’Orange, allume le décodeur puis sélectionne **Decodeur TV Orange**. La lecture et la reprise en DLNA ont été vérifiées avec un clip MP4 envoyé au décodeur depuis le PC. Le parcours complet depuis l’application téléphone avec un fichier Drive reste à valider.
 
 ## Organisation de Google Drive
 
@@ -219,13 +227,14 @@ Le workflow [`.github/workflows/android.yml`](.github/workflows/android.yml) :
 - construit une APK release ARM64 signée lors des exécutions hors pull request ;
 - récupère TMDB, OMDb et la signature depuis les secrets GitHub.
 
-Un push sur `main` déclenche automatiquement ce workflow. Une pull request vers `main` exécute les tests et construit le debug, mais ignore volontairement la release signée. Un lancement manuel ne teste que le contenu déjà poussé sur la branche distante sélectionnée : il n'inclut jamais les modifications non committées du poste local. Movynex 1.0.6 a été validée par la [pull request n°3](https://github.com/Oks2199/zplex-android/pull/3) et [GitHub Actions n°21](https://github.com/Oks2199/zplex-android/actions/runs/34784323576), puis construite, signée et vérifiée par [GitHub Actions n°22](https://github.com/Oks2199/zplex-android/actions/runs/34784568126). L'APK livrée se trouve dans `H:\Downloads\Movynex-1.0.6.apk`.
+Un push sur `main` déclenche automatiquement ce workflow. Une pull request vers `main` exécute les tests et construit le debug. Un lancement manuel ne teste que le contenu déjà poussé sur la branche distante sélectionnée. Les exécutions et les APK de chaque livraison sont consignées dans [le suivi du projet](progress.md).
 
 ## Confidentialité et sécurité
 
 - Movynex accède aux médias Google Drive en lecture seule. La synchronisation du profil écrit dans l'espace Drive privé de l'application.
 - Les identifiants OAuth, jetons, préférences, index et progressions sont conservés dans l'espace privé de l'application sur l'appareil.
 - Les fichiers hors ligne sont enregistrés dans le dossier privé `movynex-downloads` de l'application et disparaissent lors de sa désinstallation.
+- Pendant un cast, le téléphone transmet la vidéo à l’appareil choisi sur le réseau local. Le téléphone conserve le jeton Google Drive.
 - Les titres et identifiants nécessaires peuvent être envoyés à TMDB et OMDb pour récupérer les métadonnées.
 - Ne jamais partager une capture, une URL ou un journal contenant un Client ID, un Client Secret, un code d'autorisation ou un jeton OAuth.
 

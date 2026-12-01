@@ -22,6 +22,8 @@ import zechs.zplex.data.model.StillSize
 import zechs.zplex.data.model.tmdb.entities.Cast
 import zechs.zplex.data.model.tmdb.entities.Episode
 import zechs.zplex.databinding.FragmentWatchBinding
+import zechs.zplex.ui.casting.addCastAction
+import zechs.zplex.ui.player.MPVActivity
 import zechs.zplex.ui.shared_adapters.casts.CastAdapter
 import zechs.zplex.ui.shared_viewmodels.EpisodeViewModel
 import zechs.zplex.utils.Constants.TMDB_IMAGE_PREFIX
@@ -73,11 +75,18 @@ class WatchFragment : Fragment() {
         }
         if (view.context.isTelevision) {
             binding.toolbar.doOnNextLayout { binding.toolbar.focusTelevisionBackButton() }
+        } else {
+            binding.toolbar.addCastAction {
+                episodeViewModel.showEpisode.value?.playback?.let { episode ->
+                    MPVActivity.playEpisodes(requireContext(), listOf(episode), 0, openCastPicker = true)
+                }
+            }
         }
 
         setupRecyclerView()
 
         episodeViewModel.showEpisode.observe(viewLifecycleOwner) {
+            binding.toolbar.menu.findItem(R.id.action_cast_video)?.isVisible = it.playback != null
             tmdbId = it.tmdbId
             watchViewModel.getEpisode(
                 it.tmdbId, it.seasonNumber, it.episodeNumber

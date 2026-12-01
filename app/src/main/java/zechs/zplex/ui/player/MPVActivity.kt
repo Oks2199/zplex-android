@@ -75,6 +75,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
 import zechs.mpv.MPVLib
 import zechs.mpv.MPVLib.mpvEventId.MPV_EVENT_END_FILE
 import zechs.mpv.MPVLib.mpvEventId.MPV_EVENT_FILE_LOADED
@@ -83,9 +84,12 @@ import zechs.mpv.MPVView
 import zechs.mpv.utils.Utils
 import zechs.zplex.R
 import zechs.zplex.data.model.PosterSize
+import zechs.zplex.data.repository.DriveRepository
 import zechs.zplex.databinding.ActivityMpvBinding
 import zechs.zplex.databinding.PlayerControlViewBinding
 import zechs.zplex.databinding.SideSheetEpisodesBinding
+import zechs.zplex.ui.casting.CastingController
+import zechs.zplex.ui.casting.RemotePlaybackState
 import zechs.zplex.ui.player.sidesheet.episodes.adapter.SideSheetEpisodesAdapter
 import zechs.zplex.utils.Constants.DRIVE_API
 import zechs.zplex.utils.Constants.TMDB_IMAGE_PREFIX
@@ -99,6 +103,10 @@ import zechs.zplex.utils.util.Orientation
 import zechs.zplex.utils.util.getNextOrientation
 import zechs.zplex.utils.util.setOrientation
 import java.io.File
+import javax.inject.Inject
+import javax.inject.Named
+import kotlin.math.abs
+import kotlin.math.roundToLong
 import kotlin.math.roundToInt
 
 @AndroidEntryPoint
@@ -107,13 +115,19 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
     companion object {
         const val TAG = "MPVActivity"
 
-        fun playEpisodes(context: Context, playlist: List<PlaybackItem>, startIndex: Int) {
+        fun playEpisodes(
+            context: Context,
+            playlist: List<PlaybackItem>,
+            startIndex: Int,
+            openCastPicker: Boolean = false,
+        ) {
             if (startIndex !in playlist.indices) return
             val selectedFile = playlist[startIndex].fileId
             val distinctPlaylist = playlist.distinctBy { it.fileId }
             val intent = Intent(context, MPVActivity::class.java).apply {
                 putExtra("playlist", Gson().toJson(distinctPlaylist))
                 putExtra("startIndex", distinctPlaylist.indexOfFirst { it.fileId == selectedFile })
+                putExtra("openCastPicker", openCastPicker)
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK
             }
             context.startActivity(intent)
@@ -150,6 +164,19 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
     private lateinit var controller: PlayerControlViewBinding
 
     private val viewModel by viewModels<PlayerViewModel>()
+    @Inject
+    lateinit var castDrive: DriveRepository
+    @Inject
+    @Named("OkHttpClientWithAuthenticator")
+    lateinit var castHttpClient: OkHttpClient
+
+    private var casting: CastingController? = null
+    private var preparedPlayback: PlayerViewModel.Playback? = null
+    private var openingCastFromDetails = false
+    private var castPausedLocalPlayback = false
+    private var resumeLocalOnCastFailure = false
+    private var lastSavedCastPosition = 0L
+    private var showingCastControls = false
 
     // States
     private var activityIsForeground = true
@@ -186,7 +213,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
         val buttonEvent = ButtonEvent(spenEvent)
         when (buttonEvent.action) {
             ButtonEvent.ACTION_UP -> {
-                player.cyclePause()
+                togglePlaybackPause()
                 updateNotification()
             }
         }
@@ -205,6 +232,12 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
 
         player = binding.player
         controller = binding.controller
+        if (!isTelevision) {
+            openingCastFromDetails = intent.getBooleanExtra("openCastPicker", false)
+            casting = CastingController(
+                this, castDrive, castHttpClient, ::updateCastPlayback, ::onCastEnded
+            )
+        }
         if (isTelevision) {
             binding.root.enableTelevisionAppBarFocus()
             binding.root.showTelevisionFocus(excluded = player)
@@ -222,6 +255,10 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
             .playerToolbar
             .setOnMenuItemClickListener { menuItem ->
                 when (menuItem.itemId) {
+                    R.id.action_cast_video -> {
+                        showCastPicker()
+                        return@setOnMenuItemClickListener true
+                    }
                     R.id.action_playlist -> {
                         showPlaylistDialog()
                         return@setOnMenuItemClickListener true
@@ -271,7 +308,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
 
             // init onClick listeners
             btnPlayPause.setOnClickListener {
-                player.cyclePause()
+                togglePlaybackPause()
                 updateNotification()
             }
             btnPip.isVisible = packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
@@ -290,11 +327,13 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
             btnSpeed.setOnClickListener { pickSpeed() }
             btnResize.setOnClickListener { player.cycleScale() }
             btnNext.setOnClickListener {
+                if (casting?.isCasting == true || casting?.isConnecting == true) return@setOnClickListener
                 saveProgress(viewModel.head)
                 player.stop()
                 viewModel.next()
             }
             btnPrevious.setOnClickListener {
+                if (casting?.isCasting == true || casting?.isConnecting == true) return@setOnClickListener
                 saveProgress(viewModel.head)
                 player.stop()
                 viewModel.previous()
@@ -363,7 +402,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
 
     private fun canAutoHideControls(): Boolean =
         playerResumed && hasWindowFocus() && !isInPictureInPictureMode &&
-            loadedPlaybackItem != null && playbackState == PlaybackState.PLAYING &&
+            (loadedPlaybackItem != null || casting?.isCasting == true) && playbackState == PlaybackState.PLAYING &&
             !userIsOperatingSeekbar && controller.root.isVisible
 
     private fun refreshControlsTimeout() {
@@ -423,7 +462,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
         override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
             if (!fromUser || controlsLocked)
                 return
-            player.timePos = progress
+            if (casting?.isCasting != true) player.timePos = progress
             updatePlaybackPos(progress)
         }
 
@@ -433,11 +472,13 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
         }
 
         override fun onStopTrackingTouch(seekBar: SeekBar) {
+            if (casting?.isCasting == true) casting?.seek(seekBar.progress * 1_000L)
             userIsOperatingSeekbar = false
             refreshControlsTimeout()
         }
     }
     private val audioFocusChangeListener = OnAudioFocusChangeListener { type ->
+        if (castPausedLocalPlayback) return@OnAudioFocusChangeListener
         Log.v(TAG, "Audio focus changed: $type")
         when (type) {
             AUDIOFOCUS_LOSS,
@@ -502,8 +543,11 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
             }
 
             is Resource.Success -> {
-                val accessToken = resource.data!!.token
-                val playbackItem = resource.data.item
+                val playback = resource.data ?: return
+                val playbackItem = playback.item
+                preparedPlayback = playback
+                binding.controller.playerToolbar.menu.findItem(R.id.action_cast_video)?.isVisible =
+                    casting != null && playbackItem != null
                 if (playbackItem != null) {
                     val playlistButton = binding.controller.playerToolbar.menu
                         .findItem(R.id.action_playlist)
@@ -530,23 +574,12 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
                     } else {
                         playlistButton.isVisible = false
                     }
-                    val playUri = if (playbackItem.offline) {
-                        Uri.fromFile(File(playbackItem.fileId)).toString()
-                    } else getStreamUrl(playbackItem.fileId)
-
-                    Log.d(TAG, "playUri: $playUri")
-
-                    if (!playbackItem.offline) {
-                        MPVLib.setOptionString(
-                            "http-header-fields",
-                            "Authorization: Bearer $accessToken"
-                        )
+                    if (openingCastFromDetails) {
+                        binding.buffering.isInvisible = true
+                        showCastPicker()
+                    } else {
+                        playOnPhone(playback)
                     }
-                    MPVLib.setOptionString("start", Utils.prettyTime((resource.data.startPosition / 1000).toInt()))
-                    if (player.vo != null && player.vo!!) {
-                        MPVLib.command(arrayOf("loadfile", playUri))
-                    }
-                    player.play(playUri)
                 }
                 TransitionManager.endTransitions(controller.mainControls)
                 TransitionManager.beginDelayedTransition(
@@ -562,6 +595,111 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
                 controller.btnPrevious.isInvisible = !isPrev
             }
         }
+    }
+
+    private fun playOnPhone(playback: PlayerViewModel.Playback, paused: Boolean = false) {
+        val item = playback.item ?: return
+        val uri = if (item.offline) Uri.fromFile(File(item.fileId)).toString() else getStreamUrl(item.fileId)
+        MPVLib.setOptionString("http-header-fields", if (item.offline) "" else "Authorization: Bearer ${playback.token}")
+        MPVLib.setOptionString("start", Utils.prettyTime((playback.startPosition / 1_000).toInt()))
+        if (paused) player.paused = true
+        if (player.vo == true) MPVLib.command(arrayOf("loadfile", uri))
+        player.play(uri)
+    }
+
+    private fun showCastPicker() {
+        val playback = preparedPlayback ?: return
+        val fromDetails = openingCastFromDetails
+        setControlsVisible(true)
+        casting?.show(
+            playback,
+            fromDetails,
+            suspendLocal = {
+                lastSavedCastPosition = 0
+                resumeLocalOnCastFailure = !fromDetails && player.paused != true
+                castPausedLocalPlayback = true
+                if (fromDetails) playback.startPosition else {
+                    player.paused = true
+                    MPVLib.getPropertyDouble("time-pos")?.times(1_000)?.roundToLong() ?: playback.startPosition
+                }
+            },
+            playLocally = {
+                openingCastFromDetails = false
+                playOnPhone(playback)
+            },
+            cancelInitial = { finish() },
+        )
+    }
+
+    private fun updateCastPlayback(state: RemotePlaybackState) {
+        if (!showingCastControls) {
+            showingCastControls = true
+            setCastControlsVisible(true)
+            controller.playerToolbar.subtitle = getString(
+                R.string.cast_playing_on, casting?.deviceName.orEmpty()
+            )
+            updateBufferedPos(0)
+            setControlsVisible(true)
+        }
+        updatePlaybackPos((state.positionMs / 1_000).toInt())
+        if (state.durationMs > 0) updatePlaybackDuration((state.durationMs / 1_000).toInt())
+        val status = if (state.playing) PlaybackState.PLAYING else PlaybackState.PAUSED
+        if (playbackState != status) updatePlaybackStatus(status)
+        if (abs(state.positionMs - lastSavedCastPosition) >= 10_000) {
+            saveCastProgress(state)
+            lastSavedCastPosition = state.positionMs
+        }
+    }
+
+    private fun onCastEnded(state: RemotePlaybackState?) {
+        castPausedLocalPlayback = false
+        val playback = preparedPlayback ?: return
+        if (state == null) {
+            if (resumeLocalOnCastFailure) player.paused = false
+            return
+        }
+        saveCastProgress(state)
+        showingCastControls = false
+        setCastControlsVisible(false)
+        controller.playerToolbar.subtitle = (playback.item as? Show)?.let {
+            getString(R.string.season_episode, it.seasonNumber, it.episodeNumber)
+        }
+        if (openingCastFromDetails) {
+            openingCastFromDetails = false
+            playOnPhone(playback.copy(startPosition = state.positionMs), paused = true)
+        } else {
+            player.paused = true
+            player.timePos = (state.positionMs / 1_000).toInt()
+            updatePlaybackStatus(PlaybackState.PAUSED)
+        }
+    }
+
+    private fun setCastControlsVisible(active: Boolean) {
+        controller.apply {
+            btnAudio.isVisible = !active
+            btnSubtitle.isVisible = !active
+            btnChapter.isVisible = !active
+            btnSpeed.isVisible = !active
+            btnResize.isVisible = !active
+            btnPip.isVisible = !active && packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
+            btnNext.isInvisible = active || preparedPlayback?.item?.next == null
+            btnPrevious.isInvisible = active || preparedPlayback?.item?.prev == null
+            playerToolbar.menu.findItem(R.id.action_playlist)?.isVisible = !active && preparedPlayback?.item is Show
+            playerToolbar.menu.findItem(R.id.action_cast_video)?.setIcon(
+                if (active) R.drawable.ic_movynex_cast_connected_24 else R.drawable.ic_movynex_cast_24
+            )
+        }
+    }
+
+    private fun saveCastProgress(state: RemotePlaybackState) {
+        if (state.durationMs > 0 && state.positionMs > state.durationMs / 100) {
+            viewModel.saveProgress(preparedPlayback?.item, state.positionMs, state.durationMs)
+        }
+    }
+
+    private fun togglePlaybackPause() {
+        if (casting?.isCasting == true) casting?.togglePause()
+        else if (!castPausedLocalPlayback) player.cyclePause()
     }
 
     private fun showPlaylistDialog() {
@@ -667,12 +805,21 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
     }
 
     private fun skipForward() {
+        casting?.lastState?.let {
+            val limit = if (it.durationMs > 0) it.durationMs else Long.MAX_VALUE
+            casting?.seek((it.positionMs + SKIP_DURATION * 1_000L).coerceAtMost(limit))
+            return
+        }
         val currentPos = player.timePos ?: return
         val newPos = currentPos + SKIP_DURATION
         player.timePos = newPos
     }
 
     private fun rewindBackward() {
+        casting?.lastState?.let {
+            casting?.seek(it.positionMs - SKIP_DURATION * 1_000L)
+            return
+        }
         val currentPos = player.timePos ?: return
         val newPos = currentPos - SKIP_DURATION
         player.timePos = newPos
@@ -901,15 +1048,17 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
             .apply {
                 setCallback(object : MediaSessionCompat.Callback() {
                     override fun onPlay() {
-                        player.cyclePause()
+                        if (casting?.isCasting == true) casting?.play()
+                        else if (!castPausedLocalPlayback) player.paused = false
                     }
 
                     override fun onPause() {
-                        player.cyclePause()
+                        if (casting?.isCasting == true) casting?.pause() else player.paused = true
                     }
 
                     override fun onSeekTo(pos: Long) {
-                        player.timePos = (pos / 1000).toInt()
+                        if (casting?.isCasting == true) casting?.seek(pos)
+                        else if (!castPausedLocalPlayback) player.timePos = (pos / 1000).toInt()
                     }
 
                     override fun onFastForward() = skipForward()
@@ -917,12 +1066,14 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
                     override fun onRewind() = rewindBackward()
 
                     override fun onSkipToNext() {
+                        if (castPausedLocalPlayback) return
                         saveProgress(viewModel.head)
                         player.stop()
                         viewModel.next()
                     }
 
                     override fun onSkipToPrevious() {
+                        if (castPausedLocalPlayback) return
                         saveProgress(viewModel.head)
                         player.stop()
                         viewModel.previous()
@@ -965,16 +1116,21 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
     ) {
         if (!::mediaSession.isInitialized) return
 
-        val positionMs = (player.timePos?.times(1000))?.toLong() ?: 0L
-        val playbackSpeed = if (player.paused == true)
-            0f else (MPVLib.getPropertyDouble("speed")?.toFloat() ?: 1f)
+        val remote = casting?.lastState
+        val positionMs = remote?.positionMs ?: player.timePos?.toLong()?.times(1_000) ?: 0L
+        val playbackSpeed = when {
+            remote != null -> if (remote.playing) 1f else 0f
+            player.paused == true -> 0f
+            else -> MPVLib.getPropertyDouble("speed")?.toFloat() ?: 1f
+        }
 
         var actions = PlaybackStateCompat.ACTION_PLAY or
             PlaybackStateCompat.ACTION_PAUSE or
             PlaybackStateCompat.ACTION_PLAY_PAUSE or
-            PlaybackStateCompat.ACTION_SEEK_TO or
-            PlaybackStateCompat.ACTION_SKIP_TO_NEXT or
-            PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS
+            PlaybackStateCompat.ACTION_SEEK_TO
+        if (remote == null) {
+            actions = actions or PlaybackStateCompat.ACTION_SKIP_TO_NEXT or PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS
+        }
         if (isTelevision) {
             actions = actions or PlaybackStateCompat.ACTION_FAST_FORWARD or PlaybackStateCompat.ACTION_REWIND
         }
@@ -1197,13 +1353,18 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
 
     override fun eventProperty(property: String, value: Boolean) {
         if (activityIsForeground && property == "pause") {
-            runOnUiThread { updatePlaybackStatus(if (value) PlaybackState.PAUSED else PlaybackState.PLAYING) }
+            runOnUiThread {
+                if (!castPausedLocalPlayback) {
+                    updatePlaybackStatus(if (value) PlaybackState.PAUSED else PlaybackState.PLAYING)
+                }
+            }
         }
     }
 
     override fun eventProperty(property: String, value: Long) {
         if (!activityIsForeground) return
         runOnUiThread {
+            if (castPausedLocalPlayback) return@runOnUiThread
             when (property) {
                 "time-pos" -> {
                     playbackPositionSeconds = value
@@ -1256,6 +1417,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
     override fun event(eventId: Int) {
         if (activityIsForeground) {
             runOnUiThread {
+                if (castPausedLocalPlayback) return@runOnUiThread
                 if (eventId == MPV_EVENT_PLAYBACK_RESTART) {
                     updatePlaybackStatus(if (player.paused!!) PlaybackState.PAUSED else PlaybackState.PLAYING)
                 } else {
@@ -1347,9 +1509,13 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
             super.onPause()
             return
         }
-        player.cyclePause()
-        updateNotification()
-        saveProgress(viewModel.head)
+        if (castPausedLocalPlayback) {
+            casting?.lastState?.let(::saveCastProgress)
+        } else {
+            player.paused = true
+            updateNotification()
+            saveProgress(viewModel.head)
+        }
 
         activityIsForeground = false
 
@@ -1384,6 +1550,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
 
     override fun onDestroy() {
         Log.v(TAG, "Exiting.")
+        casting?.close()
 
         if (isSamsungWithSPen()) {
             SpenRemoteHelper.disconnect(this)

@@ -57,6 +57,7 @@ import zechs.zplex.data.model.tmdb.entities.Media
 import zechs.zplex.data.model.tmdb.entities.Season
 import zechs.zplex.data.model.tmdb.entities.Video
 import zechs.zplex.databinding.FragmentListBinding
+import zechs.zplex.ui.casting.addCastAction
 import zechs.zplex.ui.image.BigImageViewModel
 import zechs.zplex.ui.list.ListViewModel
 import zechs.zplex.ui.list.adapter.ListDataModel
@@ -121,6 +122,19 @@ class MediaFragment : Fragment() {
         binding.toolbar.setNavigationOnClickListener {
             findNavController().navigateUp()
         }
+        if (!requireContext().isTelevision) {
+            binding.toolbar.addCastAction {
+                val entry = mediaDataAdapter.currentList.filterIsInstance<MediaDataModel.MovieButton>().firstOrNull()
+                    ?: return@addCastAction
+                if (mediaViewModel.hasLoggedIn || mediaViewModel.isOfflineMovie(entry.movie)) {
+                    mediaViewModel.moviePlaybackItem(entry.movie, entry.year, entry.studio)?.let { movie ->
+                        MPVActivity.playEpisodes(requireContext(), listOf(movie), 0, openCastPicker = true)
+                    }
+                } else {
+                    showSnackBar(getString(R.string.login_to_google_drive))
+                }
+            }
+        }
         mpvObserver()
     }
 
@@ -149,6 +163,7 @@ class MediaFragment : Fragment() {
 
                     mediaDataAdapter.submitList(response.data) {
                         val current = _binding ?: return@submitList
+                        updateMovieCastButton()
                         val list = current.rvList
                         if (list.context.isTelevision && !hasPlacedInitialTelevisionFocus) {
                             list.doOnNextLayout {
@@ -229,11 +244,17 @@ class MediaFragment : Fragment() {
             val newList = mediaDataAdapter.currentList.toMutableList()
             newList[index] = updatedItem
 
-            mediaDataAdapter.submitList(newList)
+            mediaDataAdapter.submitList(newList) { updateMovieCastButton() }
             Log.d(TAG, "Submitted updated list with new filePath=${offlineMovie.filePath}")
         } else {
             Log.d(TAG, "No MovieButton found for tmdbId=$tmdbId in currentList")
         }
+    }
+
+    private fun updateMovieCastButton() {
+        _binding?.toolbar?.menu?.findItem(R.id.action_cast_video)?.isVisible =
+            mediaDataAdapter.currentList.filterIsInstance<MediaDataModel.MovieButton>()
+                .any { !it.movie.fileId.isNullOrBlank() }
     }
 
 

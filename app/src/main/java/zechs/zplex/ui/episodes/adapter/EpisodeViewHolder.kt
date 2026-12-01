@@ -15,6 +15,7 @@ import zechs.zplex.databinding.ItemEpisodeBinding
 import zechs.zplex.ui.shared_adapters.showWatchedBadge
 import zechs.zplex.utils.Constants.TMDB_IMAGE_PREFIX
 import zechs.zplex.utils.ext.ifNullOrEmpty
+import zechs.zplex.utils.ext.isTelevision
 
 class EpisodeViewHolder(
     private val itemBinding: ItemEpisodeBinding,
@@ -62,6 +63,10 @@ class EpisodeViewHolder(
                 }
             }
             finaleBadge.isInvisible = !episode.isSeasonFinale
+            btnCastEpisode?.apply {
+                isVisible = episode.fileId != null && !context.isTelevision
+                setOnClickListener { episodesAdapter.episodeOnCast(episode) }
+            }
 
             root.setOnClickListener {
                 episodesAdapter.episodeOnClick.invoke(episode)
