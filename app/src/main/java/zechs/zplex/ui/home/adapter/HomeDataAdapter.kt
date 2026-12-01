@@ -84,9 +84,11 @@ class HomeDataAdapter(
 
     override fun getItemViewType(position: Int): Int {
         return when (val item = getItem(position)) {
-            is HomeDataModel.Header -> if (item.section.genre != null ||
-                item.section == HomeDataModel.Section.MY_PLATFORMS
-            ) R.layout.item_home_heading else R.layout.item_heading
+            is HomeDataModel.Header -> if (item.section.hasHeadingAction) {
+                R.layout.item_home_heading
+            } else {
+                R.layout.item_heading
+            }
             is HomeDataModel.Attribution -> R.layout.item_attribution
             is HomeDataModel.DiscoveryTitle -> R.layout.item_discovery_heading
             is HomeDataModel.Actions -> R.layout.item_home_actions

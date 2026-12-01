@@ -206,6 +206,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
         player = binding.player
         controller = binding.controller
         if (isTelevision) {
+            binding.root.enableTelevisionAppBarFocus()
             binding.root.showTelevisionFocus(excluded = player)
             controller.btnRotate.isVisible = false
             controller.btnLock.isVisible = false

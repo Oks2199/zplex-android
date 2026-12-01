@@ -12,7 +12,6 @@ internal class TelevisionToolbarBackground(context: Context) : Drawable() {
     private val diameter = context.resources.getDimension(R.dimen.tv_toolbar_indicator_size)
     private val strokeWidth = context.resources.getDimension(R.dimen.tv_focus_stroke)
     private val focusColor = context.getColor(R.color.tv_focus)
-    private val focusSurface = context.getColor(R.color.tv_panel)
     private val pressedSurface = context.getColor(R.color.tv_pressed)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var drawableAlpha = 255
@@ -34,10 +33,12 @@ internal class TelevisionToolbarBackground(context: Context) : Drawable() {
         val radius = minOf(diameter, bounds.width().toFloat(), bounds.height().toFloat()) / 2
         val x = bounds.exactCenterX()
         val y = bounds.exactCenterY()
-        paint.style = Paint.Style.FILL
-        paint.color = if (pressed) pressedSurface else focusSurface
-        paint.alpha = drawableAlpha
-        canvas.drawCircle(x, y, radius, paint)
+        if (pressed) {
+            paint.style = Paint.Style.FILL
+            paint.color = pressedSurface
+            paint.alpha = drawableAlpha
+            canvas.drawCircle(x, y, radius, paint)
+        }
         if (focused) {
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = strokeWidth

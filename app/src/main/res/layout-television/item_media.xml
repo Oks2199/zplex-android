@@ -7,7 +7,7 @@
     android:layout_marginStart="@dimen/tv_grid_half_gutter"
     android:layout_marginEnd="@dimen/tv_grid_half_gutter"
     android:layout_marginBottom="@dimen/tv_grid_gutter"
-    android:background="@drawable/tv_focus_surface"
+    android:background="@drawable/tv_press_surface"
     android:defaultFocusHighlightEnabled="false"
     android:padding="4dp">
 

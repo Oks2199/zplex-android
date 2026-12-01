@@ -24,7 +24,9 @@ sealed class HomeDataModel {
         THRILLER(DiscoveryGenre.THRILLER),
         CRIME(DiscoveryGenre.CRIME),
         HORROR(DiscoveryGenre.HORROR),
-        ANIMATION(DiscoveryGenre.ANIMATION)
+        ANIMATION(DiscoveryGenre.ANIMATION);
+
+        val hasHeadingAction: Boolean get() = genre != null || this == MY_PLATFORMS
     }
 
     enum class ActionKind { GENRE_SHORTCUTS, ALL_GENRES, PLATFORMS }

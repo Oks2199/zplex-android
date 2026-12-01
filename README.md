@@ -8,10 +8,9 @@ Pour reprendre le développement dans une nouvelle conversation, lire intégrale
 
 ## Version actuelle
 
-- Version livrée pour essai : `1.0.8` (code 13 sur téléphone, code 14 sur Fire TV)
-- Le fonctionnement général de la 1.0.8 est confirmé par l'utilisateur sur le Fire TV Stick sous Fire OS 8. L'essai sur téléphone reste à faire. Les correctifs TV préparés après ce retour sont suivis dans `progress.md`.
-- APK téléphone livrée : `H:\Downloads\Movynex-1.0.8.apk`
-- APK Fire TV livrée : `H:\Downloads\Movynex-1.0.8-FireTV-ARMv7.apk`
+- Les APK 1.0.9 corrigées sont disponibles pour le téléphone (code 15) et le Fire TV (code 17). Elles incluent l'harmonisation des menus TV et les correctifs de navigation à la télécommande.
+- L'APK téléphone se trouve dans `H:\Downloads\Movynex-1.0.9-code15.apk`.
+- L'APK Fire TV avec le **M** se trouve dans `H:\Downloads\Movynex-1.0.9-FireTV-ARMv7-code17.apk`. La copie dans `Download` sur le Stick et la mise à jour installée ont la même empreinte.
 - Téléphone : Android 12 / API 31 minimum, ARM64, package `com.cursedcrew.movynex`, signature Cursed Crew.
 - Fire TV : Fire OS 8 (Android 11 / API 30), ARM 32 bits, package `com.cursedcrew.movynex.firetv.debug` conservé pour les mises à jour.
 - Google Drive : lecture des médias et synchronisation du profil dans l'espace privé de Movynex
@@ -44,7 +43,7 @@ Pour reprendre le développement dans une nouvelle conversation, lire intégrale
 
 ### Actualiser les informations mises en cache
 
-Les métadonnées et disponibilités externes sont mises en cache pour limiter les appels réseau. Dans les réglages, un appui long sur le compteur **Éléments en cache** ouvre la confirmation permettant de vider ce cache. Si les métadonnées d'un film ou d'une série déjà indexé restent anciennes, retirer ensuite ce média de la bibliothèque par glissement puis relancer l'indexation ; l'historique de lecture est conservé séparément.
+Les métadonnées et disponibilités externes sont mises en cache pour limiter les appels réseau. Dans les réglages, sélectionner **Éléments en cache** avec OK sur TV ou faire un appui long sur le compteur sur téléphone ouvre la confirmation permettant de vider ce cache. Si les métadonnées d'un film ou d'une série déjà indexé restent anciennes, retirer ensuite ce média de la bibliothèque par glissement puis relancer l'indexation. L'historique de lecture est conservé séparément.
 
 ## Organisation de Google Drive
 
@@ -202,7 +201,9 @@ Pour un Fire TV Stick sous Fire OS 8 (Android 11) qui exécute les applications 
 
 L'APK se trouve dans `app\build\outputs\apk\fireTv\release\`. Son identifiant et son certificat permettent de mettre à jour l'installation Fire TV existante et de conserver ses données.
 
-Sur téléviseur, la barre en haut regroupe Accueil, Bibliothèque, Ma liste, la recherche et les réglages. Les flèches déplacent la sélection, le bouton central ouvre le titre ou active la commande et Retour remonte à l'écran précédent. Dans le lecteur, Menu affiche ou masque les commandes et les touches de lecture permettent de mettre en pause ou de se déplacer dans la vidéo. Dans la Bibliothèque ou Ma liste, un appui long sur une affiche propose de la retirer.
+L'icône de Movynex est le **M**. Le mot-symbole horizontal est déclaré comme bannière Android TV. Le lanceur Amazon du Fire Stick testé affiche l'icône carrée au centre de la tuile lors d'une installation par APK. Le visuel pleine largeur de cette rangée est fourni avec la fiche Amazon Appstore. [Spécifications des visuels Fire TV](https://developer.amazon.com/docs/app-submission/add-store-listing-information#fire-tv-assets)
+
+Sur téléviseur, la barre en haut regroupe Accueil, Bibliothèque, Ma liste, la recherche et les réglages. Les flèches déplacent le contour et OK ouvre le titre ou active la commande. Le fond plein indique la rubrique, l'onglet ou le filtre actif. Retour remonte à l'écran précédent. Dans le lecteur, Menu affiche ou masque les commandes et les touches de lecture permettent de mettre en pause ou de se déplacer dans la vidéo. Dans la Bibliothèque ou Ma liste, un appui long sur une affiche propose de la retirer.
 
 À partir de la 1.0.8, les commandes se masquent après cinq secondes d'inactivité pendant la lecture, selon le délai défini par les réglages d'accessibilité. Une flèche, OK ou Menu les affiche sur TV. Sur téléphone, toucher la vidéo les affiche.
 

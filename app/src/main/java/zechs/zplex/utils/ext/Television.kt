@@ -49,6 +49,7 @@ fun Context.televisionCarousel(@DimenRes itemWidth: Int): LinearLayoutManager {
 
 interface TelevisionFocusNavigation {
     fun moveTelevisionFocusUp(focused: View): Boolean
+    fun moveTelevisionFocusDown(): Boolean = false
     fun focusTelevisionContent(): Boolean = false
 }
 
@@ -94,6 +95,7 @@ fun View.showTelevisionFocus(excluded: View? = null) {
     val fallbackRadius = resources.getDimension(R.dimen.tv_focus_radius)
     val focusColor = context.getColor(R.color.tv_focus)
     val focusOnLight = context.getColor(R.color.tv_focus_on_light)
+    val buttonRipple = context.getColorStateList(R.color.tv_control_ripple)
     val outline = GradientDrawable().apply { setColor(Color.TRANSPARENT) }
     val surface = Outline()
     val bounds = Rect()
@@ -131,6 +133,7 @@ fun View.showTelevisionFocus(excluded: View? = null) {
         if (view is TextInputEditText) return
         if (view.styleTelevisionToolbarControl()) return
         if (view is ViewGroup && !view.isClickable && !view.isLongClickable) return
+        if (view is MaterialButton && view.rippleColor != buttonRipple) view.rippleColor = buttonRipple
         positionOutline(view)
         view.overlay.add(outline)
         view.addOnLayoutChangeListener(resize)

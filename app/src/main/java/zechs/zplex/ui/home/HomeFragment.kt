@@ -250,7 +250,7 @@ class HomeFragment : Fragment(), TelevisionFocusNavigation {
         val rowIndex = current.rvList.findContainingViewHolder(focused)?.adapterPosition
         val mediaRow = rowIndex?.let { rows.getOrNull(it) } as? HomeDataModel.Media
         val section = mediaRow?.section
-        if (section != null && (section.genre != null || section == HomeDataModel.Section.MY_PLATFORMS)) {
+        if (section?.hasHeadingAction == true) {
             val headingIndex = rows.indexOfFirst { it is HomeDataModel.Header && it.section == section }
             if (headingIndex >= 0) {
                 current.rvList.restoreTelevisionFocus(TvListFocus(headingIndex, null, R.id.headingAction))
@@ -263,6 +263,28 @@ class HomeFragment : Fragment(), TelevisionFocusNavigation {
         }
         return current.rvList.isInFirstTelevisionRow(focused, firstRow + 1) &&
             (activity as? MainActivity)?.focusTelevisionNavigation() == true
+    }
+
+    override fun moveTelevisionFocusDown(): Boolean {
+        val list = _binding?.rvList ?: return false
+        val focus = list.rememberTelevisionFocus() ?: return false
+        val rows = homeDataAdapter.currentList
+        val nextPosition = (focus.position + 1 until rows.size).firstOrNull { position ->
+            when (val row = rows[position]) {
+                is HomeDataModel.Header -> row.section.hasHeadingAction
+                is HomeDataModel.DiscoveryTitle, is HomeDataModel.Attribution -> false
+                else -> true
+            }
+        } ?: return false
+        val column = focus.innerPosition ?: 0
+        val target = when (val row = rows[nextPosition]) {
+            is HomeDataModel.Media -> TvListFocus(nextPosition, column.coerceAtMost(row.media.lastIndex), View.NO_ID)
+            is HomeDataModel.Watched -> TvListFocus(nextPosition, column.coerceAtMost(row.watched.lastIndex), View.NO_ID)
+            is HomeDataModel.Header -> TvListFocus(nextPosition, null, R.id.headingAction)
+            else -> TvListFocus(nextPosition, null, View.NO_ID)
+        }
+        list.restoreTelevisionFocus(target)
+        return true
     }
 
     override fun focusTelevisionContent(): Boolean {

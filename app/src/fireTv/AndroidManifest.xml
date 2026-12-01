@@ -6,8 +6,6 @@
     <application android:banner="@drawable/movynex_tv_banner">
         <activity
             android:name="zechs.zplex.ui.main.MainActivity"
-            android:banner="@drawable/movynex_tv_banner"
-            android:icon="@drawable/movynex_tv_banner"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

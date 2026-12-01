@@ -661,7 +661,7 @@ class BrowseFragment : Fragment(), TelevisionFocusNavigation {
                     minHeight = rowHeight
                     setTextColor(context.getColor(R.color.textColor))
                     setPadding(gap, 0, gap, 0)
-                    setBackgroundResource(R.drawable.tv_focus_surface)
+                    setBackgroundResource(R.drawable.tv_press_surface)
                     setOnClickListener {
                         addChip(context, keyword, dialogRoot, keywordChips)
                         etKeyword.requestFocus()

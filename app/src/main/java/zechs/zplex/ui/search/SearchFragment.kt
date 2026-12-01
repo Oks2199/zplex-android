@@ -2,6 +2,7 @@ package zechs.zplex.ui.search
 
 import android.os.Bundle
 import android.util.Log
+import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -27,6 +28,7 @@ import zechs.zplex.ui.shared_adapters.media.mediaGridLayoutManager
 import zechs.zplex.utils.Constants.SEARCH_DELAY_AMOUNT
 import zechs.zplex.utils.ext.TvListFocus
 import zechs.zplex.utils.ext.TelevisionFocusNavigation
+import zechs.zplex.utils.ext.focusTelevisionBackButton
 import zechs.zplex.utils.ext.isInFirstTelevisionRow
 import zechs.zplex.utils.ext.isTelevision
 import zechs.zplex.utils.ext.navigateSafe
@@ -80,12 +82,33 @@ class SearchFragment : Fragment(), TelevisionFocusNavigation {
             findNavController().navigateUp()
         }
 
-        binding.searchBar.setupClearButtonWithAction()
+        val clearSearch = binding.tvClearSearch
+        if (clearSearch == null) {
+            binding.searchBar.setupClearButtonWithAction()
+        } else {
+            clearSearch.isVisible = queryText.isNotEmpty()
+            clearSearch.setOnClickListener {
+                binding.searchBar.requestFocus()
+                binding.searchBar.text.clear()
+            }
+        }
         var job: Job? = null
 
         binding.searchBar.apply {
             if (context.isTelevision) {
                 setOnClickListener { Keyboard.show(this) }
+                setOnKeyListener { _, key, event ->
+                    if (event.action != KeyEvent.ACTION_DOWN || selectionStart != selectionEnd) {
+                        return@setOnKeyListener false
+                    }
+                    when (key) {
+                        KeyEvent.KEYCODE_DPAD_RIGHT -> selectionEnd == length() &&
+                            clearSearch?.takeIf { it.isVisible }?.requestFocus() == true
+                        KeyEvent.KEYCODE_DPAD_LEFT -> selectionStart == 0 &&
+                            binding.topAppBar.focusTelevisionBackButton()
+                        else -> false
+                    }
+                }
                 setOnEditorActionListener { _, _, _ ->
                     Keyboard.hide(this)
                     binding.rvSearch.requestFocus()
@@ -97,6 +120,13 @@ class SearchFragment : Fragment(), TelevisionFocusNavigation {
             }
             setText(queryText)
             addTextChangedListener { editable ->
+                if (clearSearch != null) {
+                    clearSearch.isVisible = !editable.isNullOrEmpty()
+                    if (editable.isNullOrEmpty()) {
+                        queryText = ""
+                        binding.rvSearch.isInvisible = true
+                    }
+                }
                 job?.cancel()
                 job = MainScope().launch {
                     delay(SEARCH_DELAY_AMOUNT)

@@ -24,14 +24,14 @@ Ce fichier contient les règles persistantes à respecter lors de toute modifica
 - Les couches release sont `app/src/main/res/mipmap-*/ic_launcher_foreground.png`.
 - Les variantes debug et monochromes doivent rester cohérentes avec la release et ne contenir aucun ancien visuel.
 - Le mot-symbole horizontal est `app/src/main/res/drawable-nodpi/movynex_wordmark.png`.
-- La tuile Fire TV utilise le mot-symbole centré sur un fond sombre au format 16:9.
+- L'icône d'application Fire TV reste le monogramme **M**. La bannière TV déclarée dans `android:banner` utilise le mot-symbole centré sur un fond sombre au format 16:9. Le lanceur Amazon du Stick testé reprend l'icône carrée pour les APK installées hors Appstore.
 - Sur l'accueil, afficher le mot-symbole dans la barre supérieure. Sur les autres écrans, conserver les titres fonctionnels.
 - Toute ressource de marque doit rester lisible sur fond sombre et dans les masques Android ronds, carrés ou adaptatifs.
 - Afficher les affiches et portraits TMDB dans un cadre vertical `2:3` avec `centerCrop` : les rares sources dans un autre ratio doivent être recadrées, jamais étirées ni autorisées à modifier la hauteur d'une carte.
 
 ## Version et compatibilité
 
-- Version livrée de référence : `versionName = 1.0.8`, code 13 sur téléphone et code 14 sur Fire TV.
+- Version livrée de référence : `versionName = 1.0.9`, code 15 sur téléphone et code 17 sur Fire TV.
 - La release téléphone utilise l'API minimale 31 et `arm64-v8a`. La compilation et la cible sont à l'API 36.
 - Pour Fire OS 8, la release est activée avec `-PmovynexFireTv=true`. Elle utilise l'API minimale 30 et `armeabi-v7a`, et conserve l'identifiant `com.cursedcrew.movynex.firetv.debug` de l'installation Fire TV existante.
 - Incrémenter `versionCode` pour chaque APK destinée à remplacer une version déjà installée.
@@ -125,6 +125,8 @@ Ce fichier contient les règles persistantes à respecter lors de toute modifica
 
 ## Qualité des modifications
 
+- Avant d'ajouter ou de modifier un élément d'interface, examiner les écrans qui ont le même rôle et réutiliser leurs composants, styles et états. Comparer les mêmes états côte à côte avant de valider le rendu.
+- Dans les menus TV, le contour indique la cible de la télécommande et le fond plein indique la rubrique, l'onglet ou le filtre actif. Les deux repères se combinent quand la cible est aussi active.
 - Préserver les changements existants de l'utilisateur et éviter les refactorisations sans rapport avec la demande.
 - Vérifier les écrans concernés avant de déclencher une release après une modification visuelle.
 - Conserver `origin` sur le fork familial et `upstream` sur le dépôt ZPlex d'origine.

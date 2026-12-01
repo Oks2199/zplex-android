@@ -191,8 +191,11 @@ class MainActivity : AppCompatActivity() {
             if (destination != null && focused != null) {
                 val handled = when (event.keyCode) {
                     KeyEvent.KEYCODE_DPAD_UP -> destination.moveTelevisionFocusUp(focused)
-                    KeyEvent.KEYCODE_DPAD_DOWN -> binding.tvNavigation?.hasFocus() == true &&
+                    KeyEvent.KEYCODE_DPAD_DOWN -> if (binding.tvNavigation?.hasFocus() == true) {
                         destination.focusTelevisionContent()
+                    } else {
+                        destination.moveTelevisionFocusDown()
+                    }
                     else -> false
                 }
                 if (handled) return true

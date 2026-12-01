@@ -37,11 +37,6 @@
         <item name="android:textAllCaps">false</item>
     </style>
 
-    <style name="tabTitleTextAppearance">
-        <item name="fontFamily">@font/roboto_bold</item>
-        <item name="android:textSize">17sp</item>
-    </style>
-
     <style name="TextAppearance.Movynex.Tv.Navigation" parent="TextAppearance.Material3.LabelLarge">
         <item name="android:textSize">16sp</item>
         <item name="android:letterSpacing">0</item>
@@ -58,18 +53,29 @@
         <item name="android:paddingEnd">18dp</item>
         <item name="android:textAppearance">@style/TextAppearance.Movynex.Tv.Navigation</item>
         <item name="android:textColor">@color/tv_navigation_content</item>
-        <item name="cornerRadius">24dp</item>
+        <item name="cornerRadius">@dimen/tv_navigation_radius</item>
         <item name="backgroundTint">@color/tv_navigation_background</item>
+        <item name="rippleColor">@color/tv_control_ripple</item>
     </style>
 
     <style name="Widget.Movynex.Tv.NavigationIcon" parent="Widget.Movynex.Tv.Navigation">
-        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_width">@dimen/tv_toolbar_indicator_size</item>
         <item name="android:paddingStart">0dp</item>
         <item name="android:paddingEnd">0dp</item>
         <item name="iconTint">@color/textColor</item>
         <item name="iconPadding">0dp</item>
         <item name="iconSize">22dp</item>
         <item name="iconGravity">textStart</item>
+    </style>
+
+    <style name="Widget.Movynex.Tv.MediaFilter" parent="Widget.Material3.Chip.Filter">
+        <item name="android:textAppearance">@style/TextAppearance.Movynex.Tv.Navigation</item>
+        <item name="android:textColor">@color/tv_navigation_content</item>
+        <item name="chipMinHeight">48dp</item>
+        <item name="chipBackgroundColor">@color/tv_navigation_background</item>
+        <item name="chipSurfaceColor">@android:color/transparent</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="rippleColor">@color/tv_control_ripple</item>
     </style>
 
     <style name="Widget.Movynex.Tv.DriveSource" parent="Widget.Material3.Button.TonalButton">
@@ -107,6 +113,7 @@
         <item name="android:textSize">17sp</item>
         <item name="strokeColor">@color/tv_dialog_button_stroke</item>
         <item name="strokeWidth">@dimen/tv_focus_stroke</item>
+        <item name="rippleColor">@color/tv_control_ripple</item>
     </style>
 
     <style name="TextAppearance.Movynex.Tv.Option" parent="TextAppearance.Material3.BodyLarge">

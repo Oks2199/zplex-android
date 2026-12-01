@@ -15,40 +15,9 @@
         app:navigationIconTint="@color/textColor"
         app:titleTextColor="@color/textColor" />
 
-    <com.google.android.material.button.MaterialButtonToggleGroup
+    <include
         android:id="@+id/filters"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        app:selectionRequired="true"
-        app:singleSelection="true">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/allMedia"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/discovery_all_media" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/films"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/movies" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/series"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/tv_shows" />
-
-    </com.google.android.material.button.MaterialButtonToggleGroup>
+        layout="@layout/view_genre_filters" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvList"

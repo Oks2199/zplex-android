@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="@dimen/tv_grid_gutter"
+    android:orientation="horizontal">
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/allMedia"
+        style="@style/Widget.Movynex.Tv.Navigation"
+        android:text="@string/discovery_all_media" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/films"
+        style="@style/Widget.Movynex.Tv.Navigation"
+        android:layout_marginStart="@dimen/tv_grid_half_gutter"
+        android:text="@string/movies" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/series"
+        style="@style/Widget.Movynex.Tv.Navigation"
+        android:layout_marginStart="@dimen/tv_grid_half_gutter"
+        android:text="@string/tv_shows" />
+
+</LinearLayout>

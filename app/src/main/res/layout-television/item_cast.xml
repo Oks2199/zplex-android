@@ -6,7 +6,7 @@
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="@dimen/tv_grid_half_gutter"
     android:layout_marginBottom="@dimen/tv_grid_gutter"
-    android:background="@drawable/tv_focus_surface"
+    android:background="@drawable/tv_press_surface"
     android:padding="4dp">
 
     <com.google.android.material.card.MaterialCardView

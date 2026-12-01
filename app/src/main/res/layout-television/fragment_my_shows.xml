@@ -32,10 +32,9 @@
             app:tabMode="fixed"
             app:tabPaddingEnd="24dp"
             app:tabPaddingStart="24dp"
-            app:tabRippleColor="@android:color/transparent"
-            app:tabSelectedTextColor="@color/tv_accent"
-            app:tabTextAppearance="@style/tabTitleTextAppearance"
-            app:tabTextColor="@color/textColor">
+            app:tabRippleColor="@color/tv_control_ripple"
+            app:tabTextAppearance="@style/TextAppearance.Movynex.Tv.Navigation"
+            app:tabTextColor="@color/tv_navigation_content">
 
             <com.google.android.material.tabs.TabItem
                 android:layout_width="wrap_content"

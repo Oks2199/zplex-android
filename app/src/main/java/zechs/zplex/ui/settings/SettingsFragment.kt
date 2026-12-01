@@ -14,6 +14,7 @@ import android.view.animation.OvershootInterpolator
 import androidx.constraintlayout.widget.Constraints
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
+import androidx.core.view.doOnNextLayout
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -38,6 +39,7 @@ import zechs.zplex.utils.FolderPickerResultContract
 import zechs.zplex.utils.FolderType
 import zechs.zplex.utils.SelectedFolder
 import zechs.zplex.utils.StartFolderPicker
+import zechs.zplex.utils.ext.focusTelevisionBackButton
 import zechs.zplex.utils.ext.navigateSafe
 import zechs.zplex.utils.ext.isTelevision
 
@@ -99,7 +101,12 @@ class SettingsFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentSettingsBinding.bind(view)
 
-        binding.toolbar.setNavigationOnClickListener { findNavController().navigateUp() }
+        binding.toolbar.apply {
+            setNavigationOnClickListener { findNavController().navigateUp() }
+            if (context.isTelevision) {
+                doOnNextLayout { if (!view.hasFocus()) focusTelevisionBackButton() }
+            }
+        }
 
         binding.settingConfigureClient.setOnClickListener {
             findNavController().navigateSafe(R.id.action_settingsFragment_to_signInFragment)
@@ -135,7 +142,7 @@ class SettingsFragment : Fragment() {
 
     private fun observeProfileSync() {
         val row = binding.settingProfileSync
-        if (row.root.context.isTelevision) row.root.setBackgroundResource(R.drawable.tv_focus_surface)
+        if (row.root.context.isTelevision) row.root.setBackgroundResource(R.drawable.tv_press_surface)
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.profileStatus.collect { status ->
@@ -167,9 +174,14 @@ class SettingsFragment : Fragment() {
     }
 
     private fun cacheCountObserver() {
-        binding.settingCacheCount.setOnLongClickListener {
-            resetCacheDialog()
-            return@setOnLongClickListener true
+        val cacheRow = binding.settingCacheCount
+        if (cacheRow.context.isTelevision) {
+            cacheRow.setOnClickListener { resetCacheDialog() }
+        } else {
+            cacheRow.setOnLongClickListener {
+                resetCacheDialog()
+                true
+            }
         }
         viewModel.cacheCount.observe(viewLifecycleOwner) { count ->
             binding.cacheCountText.text = getString(R.string.cache_items_stored, count)

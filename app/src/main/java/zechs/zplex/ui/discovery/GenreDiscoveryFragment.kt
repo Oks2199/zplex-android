@@ -9,6 +9,7 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.button.MaterialButtonToggleGroup
 import dagger.hilt.android.AndroidEntryPoint
 import zechs.zplex.R
 import zechs.zplex.databinding.FragmentGenreDiscoveryBinding
@@ -54,22 +55,34 @@ class GenreDiscoveryFragment : Fragment(R.layout.fragment_genre_discovery), Tele
             }
         })
 
-        current.filters.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (!isChecked) return@addOnButtonCheckedListener
-            viewModel.select(when (checkedId) {
-                R.id.films -> Filter.FILMS
-                R.id.series -> Filter.SERIES
-                else -> Filter.ALL
-            })
+        val filterButtons = mapOf(
+            Filter.ALL to current.filters.allMedia,
+            Filter.FILMS to current.filters.films,
+            Filter.SERIES to current.filters.series,
+        )
+        val toggleGroup = current.filters.root as? MaterialButtonToggleGroup
+        if (toggleGroup != null) {
+            toggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+                if (!isChecked) return@addOnButtonCheckedListener
+                viewModel.select(when (checkedId) {
+                    R.id.films -> Filter.FILMS
+                    R.id.series -> Filter.SERIES
+                    else -> Filter.ALL
+                })
+            }
+        } else {
+            filterButtons.forEach { (filter, button) ->
+                button.setOnClickListener { viewModel.select(filter) }
+            }
         }
         current.retry.setOnClickListener { viewModel.loadNextPage(retry = true) }
         viewModel.state.observe(viewLifecycleOwner) { state ->
-            val selectedId = when (state.filter) {
-                Filter.ALL -> R.id.allMedia
-                Filter.FILMS -> R.id.films
-                Filter.SERIES -> R.id.series
+            if (toggleGroup != null) {
+                val selectedId = filterButtons.getValue(state.filter).id
+                if (toggleGroup.checkedButtonId != selectedId) toggleGroup.check(selectedId)
+            } else {
+                filterButtons.forEach { (filter, button) -> button.isSelected = filter == state.filter }
             }
-            if (current.filters.checkedButtonId != selectedId) current.filters.check(selectedId)
             current.loading.isVisible = state.loading
             current.retry.isVisible = state.error
             current.message.isVisible = state.error || !state.loading && state.titles.isEmpty()
@@ -82,7 +95,7 @@ class GenreDiscoveryFragment : Fragment(R.layout.fragment_genre_discovery), Tele
             }
         }
         if (view.context.isTelevision && televisionFocus == null) {
-            current.filters.doOnNextLayout { focusTelevisionContent() }
+            current.filters.root.doOnNextLayout { focusTelevisionContent() }
         }
     }
 
@@ -95,7 +108,8 @@ class GenreDiscoveryFragment : Fragment(R.layout.fragment_genre_discovery), Tele
 
     override fun focusTelevisionContent(): Boolean {
         val filters = binding?.filters ?: return false
-        return filters.findViewById<View>(filters.checkedButtonId)?.requestFocus() == true
+        return listOf(filters.allMedia, filters.films, filters.series)
+            .firstOrNull { it.isSelected }?.requestFocus() == true
     }
 
     override fun onDestroyView() {

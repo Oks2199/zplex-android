@@ -2,13 +2,38 @@
 
 Dernière mise à jour : 1er décembre 2026
 
+## Livraison 1.0.9 corrigée
+
+- L'APK téléphone `H:\Downloads\Movynex-1.0.9-code15.apk` pèse 39 517 031 octets. Son empreinte SHA-256 est `B15B4FF98727FDE74F818B1ECAF5FE0E52F7171E5ECDB9502E7B80E189F0483C`.
+- L'APK Fire TV `H:\Downloads\Movynex-1.0.9-FireTV-ARMv7-code17.apk` pèse 36 617 335 octets. Son empreinte SHA-256 est `211B6985B194017AA155A0EAA12D95567783C2472BED5C44C008C6F6779717D6`.
+- L'identité des deux APK, l'ABI, les API Android, les paramètres privés, MPV, l'alignement ZIP et les certificats v2 ont été contrôlés. Les 34 tests unitaires passent sur chaque variante release. Le lint Fire TV relève 0 erreur. La release téléphone a été signée via le [workflow ponctuel Cursed Crew](https://github.com/Oks2199/zplex-android/actions/runs/46631382410). La branche temporaire de signature a été supprimée.
+- Le Fire Stick a installé le code 17 en remplacement du code 16 via ADB. La date de première installation est conservée et Movynex s'ouvre sur l'accueil avec la reprise existante. L'APK locale, la copie dans `Download` et l'APK installée ont la même empreinte. L'essai sur téléphone reste à faire.
+- Sur le Fire Stick, la télécommande déplace le contour de Séries vers Films dans Ma liste et laisse Séries sélectionnée jusqu'à OK. La capture de l'appareil est dans `dist/movynex-1.0.9-code15-17/firetv-code17-onglets.png`.
+
+## Cohérence des commandes TV
+
+- La barre principale, les onglets Films/Séries de la Bibliothèque et de Ma liste et les filtres par genre partagent les mêmes repères. Le contour suit la télécommande. Le fond persiste sur la rubrique ou le filtre actif. Les options de liste, les boutons de barre et les cartes utilisent le même contour de focus adapté à leur forme.
+- La flèche bas de l'accueil passe à la rangée interactive suivante et conserve la colonne lorsque c'est possible. Dans la recherche, la croix est accessible avec les flèches après fermeture du clavier. Dans les réglages, OK sur le compteur du cache ouvre la confirmation. Le lecteur active la navigation de sa barre supérieure comme les autres écrans TV.
+- Les données de démonstration sur Android TV ont permis de vérifier les états des onglets, les raccourcis et filtres par genre, les plateformes, la recherche, les réglages, la grille jusqu'à l'épisode 8 et les options du lecteur, y compris l'ouverture et la fermeture de sa liste d'épisodes. Les captures sont dans `dist/tv-menu-focus-check/`.
+- Les 34 tests unitaires passent en debug et avec la variante Fire TV. Les options qui nécessitent un compte Drive connecté restent à vérifier.
+
+## Icône d'application et bannière Fire TV
+
+- Dans la 1.0.9 livrée, le mot-symbole sert aussi d'icône d'application. X-plore le recadre dans une case carrée. Le lanceur Fire OS l'affiche dans la rangée « Vos applications et chaînes » avec des bandes latérales.
+- Deux APK temporaires testées sur le Stick sous Fire OS 8 déclarent un **M** comme icône d'application et le mot-symbole comme bannière. Le lanceur affiche le **M** dans les deux cas, y compris si l'activité de lancement déclare le mot-symbole comme icône. La capture recadrée est dans `dist/firetv-logo-check/comparaison.png`. Les deux APK temporaires ont été désinstallées.
+- Le code 16 de Movynex 1.0.9 réserve le mot-symbole à la bannière TV et restaure le **M** comme icône d'application. L'APK `H:\Downloads\Movynex-1.0.9-FireTV-ARMv7-code16.apk` pèse 36 615 047 octets. Son empreinte SHA-256 est `FEC00CE44F18BFBD28FAFEC2645F183E9F58491F9DCDE2CBE13D3E6821A7F4F6`.
+- Les 34 tests unitaires Fire TV passent et le lint relève 0 erreur. Le package, le code 16, les API 30 et 36, l'ABI ARMv7, les deux ressources graphiques, les paramètres privés, MPV, l'alignement ZIP et le certificat v2 du code 15 ont été vérifiés. La copie dans `Download/` sur le Stick et celle dans `H:\Downloads` ont la même empreinte. Le code 16 a été installé sur le Stick, avant son remplacement par le code 17.
+
 ## Movynex 1.0.9
 
-- Codes 14 sur téléphone et 15 sur Fire TV. La mise à jour inclut les changements de la 1.0.8 ainsi que les correctifs TV détaillés ci-dessous.
+- La [pull request n°5](https://github.com/Oks2199/zplex-android/pull/5) a intégré la 1.0.9 dans `main` au commit `bfe40a5` après validation. Les 34 tests unitaires passent en debug, en release téléphone et en release Fire TV. Le lint Fire TV relève 0 erreur. Le [build GitHub de main](https://github.com/Oks2199/zplex-android/actions/runs/46605093933) passe.
+- L'APK téléphone privée `H:\Downloads\Movynex-1.0.9.apk` pèse 39 514 751 octets (ARM64, API 31, code 14). Son SHA-256 est `71A33D7663C5C3843267B75723910313DA9F01722FF55EF8E20D1272471C9C8C`.
+- L'APK Fire TV `H:\Downloads\Movynex-1.0.9-FireTV-ARMv7.apk` pèse 36 492 662 octets (ARM 32 bits, API 30, code 15). Son SHA-256 est `7D6505DFFADFBD46538D12E45CF136B38948258E5B5579CBC29254269D0BCE22`. La copie transférée via ADB dans `Download/` sur le Stick possède la même empreinte.
+- Les deux APK ciblent l'API 36 et conservent les packages et certificats v2 des APK 1.0.8. Le libellé, les paramètres OAuth, les clés API, MPV, l'alignement ZIP et les empreintes des copies ont été vérifiés à partir de `dist/movynex-1.0.9-code14-15/`. Le [workflow ponctuel](https://github.com/Oks2199/zplex-android/actions/runs/46609567966) a signé les données v2 de l'APK téléphone privée. La branche de signature a été supprimée.
 - « Continuer la lecture » ouvre directement l'épisode affiché sur téléphone et sur TV. La progression enregistrée s'applique à l'ouverture du fichier. Un épisode terminé redémarre depuis le début lorsqu'il est choisi dans sa saison.
 - La liste de saison reste accessible depuis la fiche de la série. Elle affiche toutes les cartes et leurs états. Sur TV, le résumé défile avec la grille sous la barre supérieure. Le bouton flottant de reprise a été retiré sur téléphone et TV.
 - Sur l'émulateur TV, la carte de reprise a ouvert le fichier hors ligne de l'épisode 4 et les flèches ont atteint l'épisode 8. OK a ouvert le fichier de cet épisode. La capture de la dernière rangée est dans `dist/movynex-1.0.9-validation/`.
-- L'installation et le rendu sur le Fire Stick restent à vérifier.
+- L'installation et le rendu sur téléphone et Fire Stick restent à vérifier.
 
 ## Correctifs TV après le retour sur la 1.0.8
 
@@ -357,7 +382,7 @@ Cette décision a évolué le 13 septembre 2026 : l'utilisateur a validé une vr
 
 ## Validation restante
 
-- Essayer la mise à jour 1.0.8 sur téléphone, puis les correctifs TV sur le Stick avec une prochaine APK. Le fonctionnement général de la 1.0.8 sur le Stick est confirmé par l'utilisateur.
+- Essayer la 1.0.9 sur téléphone. Installer le code 16 sur le Stick et vérifier le **M** dans X-plore et le lanceur Fire OS.
 - Ne reprendre le chantier bilingue de `LANGUAGE_AUDIT.md` que si le besoin familial évolue.
 
 ## Dette et améliorations futures
