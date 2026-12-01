@@ -2,6 +2,14 @@
 
 Dernière mise à jour : 1er décembre 2026
 
+## Livraison 1.0.9 codes 16 et 18
+
+- L'APK téléphone `H:\Downloads\Movynex-1.0.9-code16.apk` pèse 39 517 031 octets. Son empreinte SHA-256 est `5C57BBEB59D32B47EEAA688E7B6AB21EDD5CC07FCAC8ABAC1CE7BC5F3D186D70`.
+- L'APK Fire TV `H:\Downloads\Movynex-1.0.9-FireTV-ARMv7-code18.apk` pèse 36 617 335 octets. Son empreinte SHA-256 est `B75D54D2B30AB5887D42D8B074849B5223B069B718654EB8C7ACED481085682B`.
+- Les deux APK de release conservent leurs certificats v2 et leurs identifiants. Le libellé, l'ABI, les API Android, les paramètres privés, MPV, l'alignement ZIP et les copies ont été vérifiés. Les 34 tests unitaires passent sur chaque variante et le lint Fire TV relève 0 erreur. La release téléphone a été signée via le [workflow ponctuel Cursed Crew](https://github.com/Oks2199/zplex-android/actions/runs/46634254553). La branche temporaire a été supprimée.
+- Le code 18 a remplacé le code 17 sur le Fire Stick. L'application s'ouvre et la date de première installation est conservée. L'APK installée, la copie dans `Download` sur le Stick et celle du PC ont la même empreinte. Les quatre états des onglets ont été vérifiés dans Bibliothèque et Ma liste sur l'appareil, y compris les marges. Les huit captures sont dans `dist/movynex-1.0.9-code16-18/captures-firetv/`.
+- Les téléchargements du PC contiennent les deux nouvelles APK Movynex et ceux du Stick l'APK Fire TV code 18. Les dix anciennes APK du PC et les deux du Stick ont été archivées avec vérification SHA-256 dans `dist/movynex-1.0.9-code16-18/anciens-apk/`.
+
 ## Livraison 1.0.9 corrigée
 
 - L'APK téléphone `H:\Downloads\Movynex-1.0.9-code15.apk` pèse 39 517 031 octets. Son empreinte SHA-256 est `B15B4FF98727FDE74F818B1ECAF5FE0E52F7171E5ECDB9502E7B80E189F0483C`.
@@ -16,6 +24,7 @@ Dernière mise à jour : 1er décembre 2026
 - La flèche bas de l'accueil passe à la rangée interactive suivante et conserve la colonne lorsque c'est possible. Dans la recherche, la croix est accessible avec les flèches après fermeture du clavier. Dans les réglages, OK sur le compteur du cache ouvre la confirmation. Le lecteur active la navigation de sa barre supérieure comme les autres écrans TV.
 - Les données de démonstration sur Android TV ont permis de vérifier les états des onglets, les raccourcis et filtres par genre, les plateformes, la recherche, les réglages, la grille jusqu'à l'épisode 8 et les options du lecteur, y compris l'ouverture et la fermeture de sa liste d'épisodes. Les captures sont dans `dist/tv-menu-focus-check/`.
 - Les 34 tests unitaires passent en debug et avec la variante Fire TV. Les options qui nécessitent un compte Drive connecté restent à vérifier.
+- Le code 17 affichait un halo autour d'un onglet à la fois sélectionné et ciblé. Le code 18 désactive cet effet sur les onglets TV. Les quatre états visuels ont été vérifiés dans Bibliothèque et Ma liste sur l'émulateur et sur le Fire Stick, y compris les marges autour des pastilles. Les captures avant et après sur émulateur sont dans `dist/tv-tab-halo-check/`.
 
 ## Icône d'application et bannière Fire TV
 

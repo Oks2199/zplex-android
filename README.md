@@ -8,9 +8,9 @@ Pour reprendre le développement dans une nouvelle conversation, lire intégrale
 
 ## Version actuelle
 
-- Les APK 1.0.9 corrigées sont disponibles pour le téléphone (code 15) et le Fire TV (code 17). Elles incluent l'harmonisation des menus TV et les correctifs de navigation à la télécommande.
-- L'APK téléphone se trouve dans `H:\Downloads\Movynex-1.0.9-code15.apk`.
-- L'APK Fire TV avec le **M** se trouve dans `H:\Downloads\Movynex-1.0.9-FireTV-ARMv7-code17.apk`. La copie dans `Download` sur le Stick et la mise à jour installée ont la même empreinte.
+- Les APK 1.0.9 corrigées sont disponibles pour le téléphone (code 16) et le Fire TV (code 18). Elles incluent les correctifs de navigation à la télécommande et suppriment le halo des onglets Films et Séries sur TV.
+- L'APK téléphone se trouve dans `H:\Downloads\Movynex-1.0.9-code16.apk`.
+- L'APK Fire TV avec le **M** se trouve dans `H:\Downloads\Movynex-1.0.9-FireTV-ARMv7-code18.apk`. La copie dans `Download` sur le Stick et la mise à jour installée ont la même empreinte.
 - Téléphone : Android 12 / API 31 minimum, ARM64, package `com.cursedcrew.movynex`, signature Cursed Crew.
 - Fire TV : Fire OS 8 (Android 11 / API 30), ARM 32 bits, package `com.cursedcrew.movynex.firetv.debug` conservé pour les mises à jour.
 - Google Drive : lecture des médias et synchronisation du profil dans l'espace privé de Movynex
