@@ -32,44 +32,16 @@ class PlayerViewModel @Inject constructor(
     private val gson: Gson,
 ) : BaseAndroidViewModel(app) {
 
-    private val _startDuration = Channel<Long>(Channel.CONFLATED)
-    val startDuration = _startDuration.receiveAsFlow()
-
-    fun getWatch(tmdbId: Int, isTv: Boolean, seasonNumber: Int?, episodeNumber: Int?) =
-        viewModelScope.launch(Dispatchers.IO) {
-            if (tmdbId < 0) {
-                Log.d(TAG, "Ignoring tmdbId $tmdbId")
-                return@launch
-            }
-            if (isTv) {
-                if (seasonNumber == -1 || episodeNumber == -1) {
-                    Log.d(TAG, "Ignoring season $seasonNumber and episode $episodeNumber")
-                }
-                val lookUpWatched = watchedRepository.getWatchedShow(
-                    tmdbId, seasonNumber!!, episodeNumber!!
-                )
-                if (lookUpWatched == null) {
-                    Log.d(TAG, "Video not found in database")
-                    _startDuration.send(0)
-                } else {
-                    if (!lookUpWatched.hasFinished()) {
-                        Log.d(TAG, "Starting at ${lookUpWatched.watchedDuration}")
-                        _startDuration.send(lookUpWatched.watchedDuration)
-                    }
-                }
-            } else {
-                val lookUpWatched = watchedRepository.getWatchedMovie(tmdbId)
-                if (lookUpWatched == null) {
-                    Log.d(TAG, "Video not found in database")
-                    _startDuration.send(0)
-                } else {
-                    if (!lookUpWatched.hasFinished()) {
-                        Log.d(TAG, "Starting at ${lookUpWatched.watchedDuration}")
-                        _startDuration.send(lookUpWatched.watchedDuration)
-                    }
-                }
-            }
+    private suspend fun getStartPosition(item: PlaybackItem): Long {
+        if (item.tmdbId < 0) return 0
+        return if (item is Show) {
+            watchedRepository.getWatchedShow(item.tmdbId, item.seasonNumber, item.episodeNumber)
+                ?.takeUnless { it.hasFinished() }?.watchedDuration ?: 0
+        } else {
+            watchedRepository.getWatchedMovie(item.tmdbId)
+                ?.takeUnless { it.hasFinished() }?.watchedDuration ?: 0
         }
+    }
 
     fun upsertWatchedShow(
         tmdbId: Int,
@@ -148,7 +120,8 @@ class PlayerViewModel @Inject constructor(
 
     data class Playback(
         val item: PlaybackItem?,
-        val token: String
+        val token: String,
+        val startPosition: Long
     )
 
     var head: PlaybackItem? = null
@@ -220,25 +193,27 @@ class PlayerViewModel @Inject constructor(
     }
 
     private fun updateWithToken() = viewModelScope.launch(Dispatchers.IO) {
-        if (head != null) {
-            if (head!!.offline) {
-                Log.d(TAG, "Offline : ${head!!.title} (${head!!.fileId})")
-                _current.send(Resource.Success(Playback(head, "")))
-                return@launch
-            }
+        val item = head
+        val startPosition = item?.let { getStartPosition(it) } ?: 0L
+        if (head !== item) return@launch
+        if (item?.offline == true) {
+            _current.send(Resource.Success(Playback(item, "", startPosition)))
+            return@launch
         }
 
         val client = sessionManager.fetchClient() ?: run {
             _current.send(Resource.Error(context.getString(R.string.client_not_found)))
             return@launch
         }
-        when (val tokenResponse = driveRepository.fetchAccessToken(client)) {
+        val tokenResponse = driveRepository.fetchAccessToken(client)
+        if (head !== item) return@launch
+        when (tokenResponse) {
             is Resource.Success -> {
-                _current.send(Resource.Success(Playback(head, tokenResponse.data!!.accessToken)))
+                _current.send(Resource.Success(Playback(item, tokenResponse.data!!.accessToken, startPosition)))
             }
 
             is Resource.Error -> {
-                _current.send(Resource.Success(Playback(head, tokenResponse.message!!)))
+                _current.send(Resource.Error(tokenResponse.message.orEmpty()))
             }
 
             else -> {}

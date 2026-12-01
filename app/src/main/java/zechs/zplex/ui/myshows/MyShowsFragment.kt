@@ -448,13 +448,15 @@ open class MyShowsFragment : Fragment(), TelevisionFocusNavigation {
     }
 
     private fun restorePendingScrollIfAny() {
+        val list = _binding?.rvMyShows ?: return
         if (pendingRestoreState != null) {
-            binding.rvMyShows.layoutManager?.onRestoreInstanceState(pendingRestoreState)
+            list.layoutManager?.onRestoreInstanceState(pendingRestoreState)
             Log.d(TAG, "Actually restored scroll for tab $selectedTabIndex: $pendingRestoreState")
             pendingRestoreState = null
         }
-        binding.rvMyShows.post {
-            binding.rvMyShows.animate()
+        list.post {
+            if (_binding?.rvMyShows !== list) return@post
+            list.animate()
                 .setInterpolator(MaterialMotionInterpolator.getEmphasizedDecelerateInterpolator())
                 .setStartDelay(100)
                 .translationX(0f)

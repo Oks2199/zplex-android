@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="home_heading_size">17sp</dimen>
+    <dimen name="home_subtitle_size">13sp</dimen>
+    <dimen name="home_rank_size">32sp</dimen>
+    <dimen name="home_date_size">12sp</dimen>
+</resources>

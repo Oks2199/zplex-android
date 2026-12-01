@@ -8,6 +8,7 @@ import kotlinx.coroutines.CancellationException
 import zechs.zplex.R
 import zechs.zplex.data.model.drive.AuthorizationResponse
 import zechs.zplex.data.model.drive.DriveClient
+import zechs.zplex.data.model.drive.DriveFile
 import zechs.zplex.data.model.drive.DRIVE_READ_SCOPE
 import zechs.zplex.data.model.drive.DriveResponse
 import zechs.zplex.data.model.drive.File
@@ -31,6 +32,36 @@ class DriveRepository @Inject constructor(
 
     companion object {
         private const val TAG = "DriveRepository"
+        private val episodePattern = Regex("""S(\d{2})E(\d+)""", RegexOption.IGNORE_CASE)
+    }
+
+    suspend fun getSeasonEpisodeFiles(
+        showFolderId: String,
+        seasonNumber: Int
+    ): Map<Int, List<DriveFile>> {
+        val folders = getAllFilesInFolder(
+            DriveApiQueryBuilder().inParents(showFolderId)
+                .mimeTypeEquals("application/vnd.google-apps.folder")
+                .trashed(false)
+        )
+        val seasonFolder = folders.data?.firstOrNull {
+            it.name.equals("Season $seasonNumber", ignoreCase = true)
+        } ?: return emptyMap()
+        val files = getAllFilesInFolder(
+            DriveApiQueryBuilder().inParents(seasonFolder.id)
+                .mimeTypeNotEquals("application/vnd.google-apps.folder")
+                .trashed(false)
+        )
+        return files.data.orEmpty().map { it.toDriveFile() }
+            .filter { it.isVideoFile }
+            .mapNotNull { file ->
+                val match = episodePattern.find(file.name) ?: return@mapNotNull null
+                val episodeNumber = match.groupValues[2].toIntOrNull()
+                if (match.groupValues[1].toIntOrNull() == seasonNumber && episodeNumber != null) {
+                    episodeNumber to file
+                } else null
+            }
+            .groupBy({ it.first }, { it.second })
     }
 
     suspend fun getAllFilesInFolder(
@@ -45,14 +76,18 @@ class DriveRepository @Inject constructor(
                     pageToken = pageToken,
                     pageSize = 1000
                 )
-                if (response is Resource.Success) {
-                    response.data?.files
-                        ?.toTypedArray()
-                        ?.let { files.addAll(it) }
-                    pageToken = response.data?.nextPageToken
+                when (response) {
+                    is Resource.Success -> {
+                        files.addAll(response.data?.files.orEmpty())
+                        pageToken = response.data?.nextPageToken
+                    }
+                    is Resource.Error -> return Resource.Error(response.message.orEmpty())
+                    is Resource.Loading -> return Resource.Loading()
                 }
             } while (pageToken != null)
             return Resource.Success(files)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             return doOnError(e)
         }
@@ -73,6 +108,8 @@ class DriveRepository @Inject constructor(
                 accessToken = "Bearer ${tokenResponse.accessToken}"
             )
             Resource.Success(files)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             doOnError(e)
         }

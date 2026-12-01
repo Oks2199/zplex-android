@@ -7,6 +7,7 @@ import android.app.PictureInPictureParams
 import android.app.RemoteAction
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Bitmap
@@ -31,6 +32,7 @@ import android.util.Rational
 import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+import android.view.accessibility.AccessibilityManager
 import android.view.animation.AccelerateInterpolator
 import android.widget.SeekBar
 import androidx.activity.enableEdgeToEdge
@@ -65,6 +67,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.sidesheet.SideSheetDialog
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.transition.MaterialFadeThrough
+import com.google.gson.Gson
 import com.samsung.android.sdk.penremote.ButtonEvent
 import com.samsung.android.sdk.penremote.SpenEventListener
 import com.samsung.android.sdk.penremote.SpenUnit
@@ -96,7 +99,6 @@ import zechs.zplex.utils.util.Orientation
 import zechs.zplex.utils.util.getNextOrientation
 import zechs.zplex.utils.util.setOrientation
 import java.io.File
-import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @AndroidEntryPoint
@@ -104,6 +106,18 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
 
     companion object {
         const val TAG = "MPVActivity"
+
+        fun playEpisodes(context: Context, playlist: List<PlaybackItem>, startIndex: Int) {
+            if (startIndex !in playlist.indices) return
+            val selectedFile = playlist[startIndex].fileId
+            val distinctPlaylist = playlist.distinctBy { it.fileId }
+            val intent = Intent(context, MPVActivity::class.java).apply {
+                putExtra("playlist", Gson().toJson(distinctPlaylist))
+                putExtra("startIndex", distinctPlaylist.indexOfFirst { it.fileId == selectedFile })
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            }
+            context.startActivity(intent)
+        }
 
         // Notification channel constants
         private const val PLAYER_CHANNEL_ID = "movynex_video_player"
@@ -113,6 +127,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
         // fraction to which audio volume is ducked on loss of audio focus
         private const val AUDIO_FOCUS_DUCKING = 0.5f
         private const val SKIP_DURATION = 10 // in seconds
+        private const val CONTROLS_TIMEOUT_MS = 5_000
     }
 
     // Media session & notification
@@ -138,11 +153,17 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
 
     // States
     private var activityIsForeground = true
+    private var playerResumed = false
     private var userIsOperatingSeekbar = false
     private var controlsLocked = false
+    private var controlsRevealKey = KeyEvent.KEYCODE_UNKNOWN
+    private var playbackState = PlaybackState.BUFFERING
     private var loadedPlaybackItem: PlaybackItem? = null
     private var playbackPositionSeconds = 0L
     private var playbackDurationSeconds = 0L
+    private val hideControls = Runnable {
+        if (canAutoHideControls()) setControlsVisible(false)
+    }
 
     // Configs
     private var onLoadCommands = mutableListOf<Array<String>>()
@@ -303,13 +324,6 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
 
         updateOrientation(resources.configuration)
 
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.startDuration.collect { startPosition ->
-                    resumeVideo(startPosition)
-                }
-            }
-        }
         playlistObserver()
         playMedia()
         initMediaSession()
@@ -333,7 +347,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
 
     private fun setControlsVisible(visible: Boolean) {
         val controls = controller.root
-        TransitionManager.beginDelayedTransition(controls, Fade())
+        TransitionManager.beginDelayedTransition(binding.root, Fade().addTarget(controls))
         controls.isVisible = visible
         if (visible) {
             handleLockingControls()
@@ -343,25 +357,65 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
         } else if (isTelevision) {
             player.requestFocus()
         }
+        refreshControlsTimeout()
     }
 
-    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+    private fun canAutoHideControls(): Boolean =
+        playerResumed && hasWindowFocus() && !isInPictureInPictureMode &&
+            loadedPlaybackItem != null && playbackState == PlaybackState.PLAYING &&
+            !userIsOperatingSeekbar && controller.root.isVisible
+
+    private fun refreshControlsTimeout() {
+        if (!::controller.isInitialized) return
+        val controls = controller.root
+        controls.removeCallbacks(hideControls)
+        if (!canAutoHideControls()) return
+
+        val timeout = getSystemService(AccessibilityManager::class.java)?.getRecommendedTimeoutMillis(
+            CONTROLS_TIMEOUT_MS,
+            AccessibilityManager.FLAG_CONTENT_ICONS or AccessibilityManager.FLAG_CONTENT_TEXT or
+                AccessibilityManager.FLAG_CONTENT_CONTROLS
+        ) ?: CONTROLS_TIMEOUT_MS
+        controls.postDelayed(hideControls, timeout.toLong())
+    }
+
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        refreshControlsTimeout()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus) controlsRevealKey = KeyEvent.KEYCODE_UNKNOWN
+        refreshControlsTimeout()
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (isTelevision) {
-            when (keyCode) {
+            if (controlsRevealKey != KeyEvent.KEYCODE_UNKNOWN && event.keyCode == controlsRevealKey) {
+                if (event.action == KeyEvent.ACTION_UP) controlsRevealKey = KeyEvent.KEYCODE_UNKNOWN
+                return true
+            }
+            when (event.keyCode) {
                 KeyEvent.KEYCODE_MENU -> {
-                    if (event.repeatCount == 0) setControlsVisible(!controller.root.isVisible)
+                    if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                        setControlsVisible(!controller.root.isVisible)
+                    }
                     return true
                 }
                 KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN,
-                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                    if (!controller.root.isVisible) {
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT,
+                KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
+                    if (event.action == KeyEvent.ACTION_DOWN && !controller.root.isVisible) {
+                        // Consume the entire press so revealing the controls cannot activate a button.
+                        controlsRevealKey = event.keyCode
                         setControlsVisible(true)
                         return true
                     }
                 }
             }
         }
-        return super.onKeyDown(keyCode, event)
+        return super.dispatchKeyEvent(event)
     }
 
     private val seekBarChangeListener = object : SeekBar.OnSeekBarChangeListener {
@@ -374,10 +428,12 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
 
         override fun onStartTrackingTouch(seekBar: SeekBar) {
             userIsOperatingSeekbar = true
+            refreshControlsTimeout()
         }
 
         override fun onStopTrackingTouch(seekBar: SeekBar) {
             userIsOperatingSeekbar = false
+            refreshControlsTimeout()
         }
     }
     private val audioFocusChangeListener = OnAudioFocusChangeListener { type ->
@@ -463,12 +519,6 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
                             subtextBuilder.append(" - ${playbackItem.episodeTitle}")
                         }
                         controller.playerToolbar.subtitle = subtextBuilder.toString()
-                        viewModel.getWatch(
-                            playbackItem.tmdbId,
-                            true,
-                            playbackItem.seasonNumber,
-                            playbackItem.episodeNumber
-                        )
                         playlistButton.apply {
                             isVisible = true
                             playlistButton.setOnMenuItemClickListener {
@@ -478,7 +528,6 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
                         }
                     } else {
                         playlistButton.isVisible = false
-                        viewModel.getWatch(playbackItem.tmdbId, false, null, null)
                     }
                     val playUri = if (playbackItem.offline) {
                         Uri.fromFile(File(playbackItem.fileId)).toString()
@@ -492,6 +541,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
                             "Authorization: Bearer $accessToken"
                         )
                     }
+                    MPVLib.setOptionString("start", Utils.prettyTime((resource.data.startPosition / 1000).toInt()))
                     if (player.vo != null && player.vo!!) {
                         MPVLib.command(arrayOf("loadfile", playUri))
                     }
@@ -538,17 +588,6 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
             }.showWithTelevisionFocus()
     }
 
-    private fun resumeVideo(startPosition: Long) {
-        val startPositionInSeconds = startPosition / 1000
-        Log.d(TAG, "MPV(resumeVideo=${Utils.prettyTime(startPositionInSeconds.toInt())}) startPositionInSeconds=$startPositionInSeconds")
-        MPVLib.setOptionString("start", Utils.prettyTime(startPositionInSeconds.toInt()))
-        val timePos = MPVLib.getPropertyInt("time-pos")
-        if ((timePos != null) && (abs(timePos - startPositionInSeconds) > 2)) {
-            Log.d(TAG, "MPV(resumeVideo=${startPositionInSeconds.toInt()}) timePos=$timePos")
-            MPVLib.command(arrayOf("seek", startPositionInSeconds.toString(), "absolute"))
-        }
-    }
-
     private fun getStreamUrl(fileId: String): String {
         val uri = "${DRIVE_API}/files/${fileId}?supportsAllDrives=True&alt=media".toUri()
         Log.d(TAG, "STREAM_URL=$uri")
@@ -585,6 +624,10 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
 
     private fun updatePlaybackStatus(state: PlaybackState) {
         Log.d(TAG, "updatePlaybackStatus($state)")
+        if (playbackState != state) {
+            playbackState = state
+            refreshControlsTimeout()
+        }
         TransitionManager.endTransitions(controller.mainControls)
         TransitionManager.beginDelayedTransition(
             controller.mainControls,
@@ -1076,6 +1119,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
         Log.v(TAG, "onPiPModeChanged($state)")
         if (state) {
             binding.controller.root.isInvisible = true
+            refreshControlsTimeout()
             return
         }
 
@@ -1083,6 +1127,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
         if (player.paused != null) {
             updatePlaybackStatus(if (player.paused!!) PlaybackState.PAUSED else PlaybackState.PLAYING)
         }
+        refreshControlsTimeout()
         // For whatever stupid reason Android provides no good detection for when PiP is exited
         // so we have to do this shit <https://stackoverflow.com/questions/43174507/#answer-56127742>
         // If we don't exit the activity here it will stick around and not be retrievable from the
@@ -1233,6 +1278,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
                     Log.d(TAG, "File has starting playing...")
 
                     loadedPlaybackItem = viewModel.head
+                    refreshControlsTimeout()
                     playbackPositionSeconds = player.timePos?.toLong() ?: 0L
                     playbackDurationSeconds = player.duration?.toLong() ?: 0L
                     loadedPlaybackItem?.let { head ->
@@ -1276,6 +1322,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
                 if (eventId == MPV_EVENT_END_FILE) {
                     val ended = loadedPlaybackItem
                     loadedPlaybackItem = null
+                    refreshControlsTimeout()
                     val duration = playbackDurationSeconds
                     val position = playbackPositionSeconds
                     if (ended != null && duration > 0 && position > 0 && duration - position <= 2) {
@@ -1292,6 +1339,8 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
 
 
     override fun onPause() {
+        playerResumed = false
+        refreshControlsTimeout()
         if (isInMultiWindowMode || isInPictureInPictureMode) {
             Log.v(TAG, "Going into multi-window mode")
             super.onPause()
@@ -1311,15 +1360,10 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver {
     }
 
     override fun onResume() {
-        // If we weren't actually in the background
-        // (e.g. multi window mode), don't reinitialize stuff
-        if (activityIsForeground) {
-            super.onResume()
-            return
-        }
-
         activityIsForeground = true
         super.onResume()
+        playerResumed = true
+        refreshControlsTimeout()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

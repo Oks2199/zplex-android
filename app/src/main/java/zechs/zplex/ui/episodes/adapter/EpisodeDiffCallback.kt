@@ -1,17 +1,18 @@
 package zechs.zplex.ui.episodes.adapter
 
 import androidx.recyclerview.widget.DiffUtil
-import zechs.zplex.data.model.tmdb.entities.Episode
 
-class EpisodeDiffCallback : DiffUtil.ItemCallback<Episode>() {
+class EpisodeDiffCallback : DiffUtil.ItemCallback<EpisodeRow>() {
 
     override fun areItemsTheSame(
-        oldItem: Episode,
-        newItem: Episode
-    ): Boolean = oldItem.id == newItem.id
+        oldItem: EpisodeRow,
+        newItem: EpisodeRow
+    ): Boolean = if (oldItem is EpisodeRow.Item && newItem is EpisodeRow.Item) {
+        oldItem.episode.id == newItem.episode.id
+    } else oldItem === newItem
 
     override fun areContentsTheSame(
-        oldItem: Episode, newItem: Episode
+        oldItem: EpisodeRow, newItem: EpisodeRow
     ) = oldItem == newItem
 
 }

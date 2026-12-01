@@ -8,10 +8,10 @@ Pour reprendre le développement dans une nouvelle conversation, lire intégrale
 
 ## Version actuelle
 
-- Version livrée : `1.0.7` (code 12 sur téléphone, code 13 sur Fire TV)
-- Fonctionnement confirmé par l'utilisateur le 12 novembre 2026 sur son téléphone Android et son Fire TV Stick sous Fire OS 8.
-- APK téléphone livrée : `H:\Downloads\Movynex-1.0.7.apk`
-- APK Fire TV livrée : `H:\Downloads\Movynex-1.0.7-FireTV-ARMv7.apk`
+- Version livrée pour essai : `1.0.8` (code 13 sur téléphone, code 14 sur Fire TV)
+- Le fonctionnement général de la 1.0.8 est confirmé par l'utilisateur sur le Fire TV Stick sous Fire OS 8. L'essai sur téléphone reste à faire. Les correctifs TV préparés après ce retour sont suivis dans `progress.md`.
+- APK téléphone livrée : `H:\Downloads\Movynex-1.0.8.apk`
+- APK Fire TV livrée : `H:\Downloads\Movynex-1.0.8-FireTV-ARMv7.apk`
 - Téléphone : Android 12 / API 31 minimum, ARM64, package `com.cursedcrew.movynex`, signature Cursed Crew.
 - Fire TV : Fire OS 8 (Android 11 / API 30), ARM 32 bits, package `com.cursedcrew.movynex.firetv.debug` conservé pour les mises à jour.
 - Google Drive : lecture des médias et synchronisation du profil dans l'espace privé de Movynex
@@ -34,9 +34,12 @@ Pour reprendre le développement dans une nouvelle conversation, lire intégrale
 - Le bouton « Saisons et épisodes » des fiches de séries conserve l'accès à toutes les saisons et à tous les épisodes, même lorsqu'aucun fichier n'est présent dans Movynex.
 - Les plateformes françaises sont affichées au niveau de la série puis de la saison consultée. Ces données TMDB/JustWatch décrivent les offres déclarées pour l'œuvre ou la saison en France et ne garantissent pas la disponibilité de chaque épisode.
 - Dans une saison, chaque épisode indique clairement s'il est téléchargé, présent sur le Drive ou absent du Drive. Un épisode absent reste consultable à titre informatif, mais ne lance pas le lecteur.
+- À partir de la 1.0.9, sélectionner un épisode dans « Continuer la lecture » ouvre directement le lecteur à la position enregistrée. Pour choisir un autre épisode, ouvre la fiche de la série, puis sa saison. Sur TV, les flèches font défiler la grille jusqu'au dernier épisode.
 - Interface française, y compris les réglages, le lecteur, les notifications, les téléchargements et les messages d'erreur à partir de la version 1.0.3.
 - Navigation principale à trois destinations : Accueil, Bibliothèque et Ma liste. Sur TV, la barre supérieure réunit les trois destinations, la loupe et les réglages. Sur téléphone, les destinations se trouvent en bas et la recherche dans les barres supérieures.
 - Les tendances hebdomadaires sont celles de TMDB à l'échelle mondiale, avec des métadonnées françaises. Les rangées cinéma et streaming sont en revanche filtrées sur la France ; les plateformes proviennent de TMDB/JustWatch et conservent leur attribution.
+- À partir de la 1.0.8, « À découvrir » numérote le Top 10 et indique les dates françaises connues sur les affiches au cinéma. « Choisir mes plateformes » mémorise les services de cet appareil et ajoute une rangée « Sur mes plateformes » sous la sélection française générale.
+- À partir de la 1.0.8, l'accueil propose des rangées par genre. « Voir tout » ouvre la grille du genre avec les filtres Tout, Films et Séries. Sur TV, les raccourcis sous « À découvrir » vont directement aux rangées et « Tous les genres » ouvre la liste complète.
 - Mode image dans l'image pris en charge par le lecteur.
 
 ### Actualiser les informations mises en cache
@@ -200,6 +203,8 @@ Pour un Fire TV Stick sous Fire OS 8 (Android 11) qui exécute les applications 
 L'APK se trouve dans `app\build\outputs\apk\fireTv\release\`. Son identifiant et son certificat permettent de mettre à jour l'installation Fire TV existante et de conserver ses données.
 
 Sur téléviseur, la barre en haut regroupe Accueil, Bibliothèque, Ma liste, la recherche et les réglages. Les flèches déplacent la sélection, le bouton central ouvre le titre ou active la commande et Retour remonte à l'écran précédent. Dans le lecteur, Menu affiche ou masque les commandes et les touches de lecture permettent de mettre en pause ou de se déplacer dans la vidéo. Dans la Bibliothèque ou Ma liste, un appui long sur une affiche propose de la retirer.
+
+À partir de la 1.0.8, les commandes se masquent après cinq secondes d'inactivité pendant la lecture, selon le délai défini par les réglages d'accessibilité. Une flèche, OK ou Menu les affiche sur TV. Sur téléphone, toucher la vidéo les affiche.
 
 Dans les fenêtres de choix, utilise les flèches pour parcourir les options et le bouton central pour valider. Les confirmations placent la sélection sur le bouton d'annulation lorsqu'il est disponible.
 

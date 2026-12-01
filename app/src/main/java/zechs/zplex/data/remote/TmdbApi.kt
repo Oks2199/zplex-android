@@ -8,6 +8,7 @@ import zechs.zplex.data.model.MediaType
 import zechs.zplex.data.model.tmdb.collection.CollectionsResponse
 import zechs.zplex.data.model.tmdb.availability.MovieReleaseDatesResponse
 import zechs.zplex.data.model.tmdb.availability.MovieWatchProvidersResponse
+import zechs.zplex.data.model.tmdb.availability.WatchProviderList
 import zechs.zplex.data.model.tmdb.entities.Episode
 import zechs.zplex.data.model.tmdb.keyword.KeywordResponse
 import zechs.zplex.data.model.tmdb.media.MovieResponse
@@ -209,7 +210,9 @@ interface TmdbApi {
         @Query("watch_region")
         watch_region: String = TMDB_REGION,
         @Query("with_watch_monetization_types")
-        with_watch_monetization_types: String = "flatrate|free|ads"
+        with_watch_monetization_types: String = "flatrate|free|ads",
+        @Query("with_watch_providers")
+        providers: String? = null
     ): Response<SearchResponse>
 
     @GET("3/discover/tv")
@@ -227,8 +230,18 @@ interface TmdbApi {
         @Query("watch_region")
         watch_region: String = TMDB_REGION,
         @Query("with_watch_monetization_types")
-        with_watch_monetization_types: String = "flatrate|free|ads"
+        with_watch_monetization_types: String = "flatrate|free|ads",
+        @Query("with_watch_providers")
+        providers: String? = null
     ): Response<SearchResponse>
+
+    @GET("3/watch/providers/{media_type}")
+    suspend fun getWatchProviderList(
+        @Path("media_type") mediaType: MediaType,
+        @Query("api_key") apiKey: String = TMDB_API_KEY,
+        @Query("language") language: String = TMDB_LANGUAGE,
+        @Query("watch_region") watchRegion: String = TMDB_REGION
+    ): Response<WatchProviderList>
 
     @GET("3/discover/{media_type}")
     suspend fun getFromCompany(

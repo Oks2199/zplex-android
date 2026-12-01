@@ -5,24 +5,30 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import zechs.zplex.utils.ext.showWithTelevisionFocus
 import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import zechs.zplex.R
+import zechs.zplex.data.model.DiscoveryGenre
 import zechs.zplex.data.model.entities.WatchedShow
 import zechs.zplex.data.model.tmdb.entities.Media
 import zechs.zplex.databinding.FragmentListBinding
 import zechs.zplex.ui.home.adapter.HomeClickListener
 import zechs.zplex.ui.home.adapter.HomeDataAdapter
 import zechs.zplex.ui.home.adapter.HomeDataModel
+import zechs.zplex.ui.home.adapter.HomeDataModelDiffCallback
 import zechs.zplex.ui.home.adapter.watched.WatchedDataModel
 import zechs.zplex.ui.main.MainActivity
-import zechs.zplex.ui.shared_viewmodels.SeasonViewModel
+import zechs.zplex.ui.player.MPVActivity
 import zechs.zplex.utils.ext.navigateSafe
 import zechs.zplex.utils.ext.TvListFocus
 import zechs.zplex.utils.ext.TelevisionFocusNavigation
@@ -43,8 +49,9 @@ class HomeFragment : Fragment(), TelevisionFocusNavigation {
     private val binding get() = _binding!!
 
     private val homeViewModel by activityViewModels<HomeViewModel>()
-    private val seasonViewModel by activityViewModels<SeasonViewModel>()
-    private var televisionFocus: TvListFocus? = null
+    private var televisionFocus: Pair<HomeDataModel, TvListFocus>? = null
+    private var platformPickerJob: Job? = null
+    private var resumeEpisodeJob: Job? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -127,7 +134,7 @@ class HomeFragment : Fragment(), TelevisionFocusNavigation {
         ).show()
     }
 
-    private val homeDataAdapter by lazy {
+    private val homeDataAdapter: HomeDataAdapter by lazy {
         HomeDataAdapter(homeClickListener)
     }
 
@@ -139,7 +146,7 @@ class HomeFragment : Fragment(), TelevisionFocusNavigation {
         override fun onClickWatched(watched: WatchedDataModel) {
             when (watched) {
                 is WatchedDataModel.Movie -> navigateToMedia(watched.movie.toMedia())
-                is WatchedDataModel.Show -> navigateToSeason(watched.show)
+                is WatchedDataModel.Show -> resumeEpisode(watched.show)
             }
         }
 
@@ -152,6 +159,59 @@ class HomeFragment : Fragment(), TelevisionFocusNavigation {
                 .setNegativeButton(getString(R.string.no)) { _, _ -> }
                 .showWithTelevisionFocus()
         }
+
+        override fun onOpenGenre(genre: DiscoveryGenre) {
+            rememberHomeFocus()
+            findNavController().navigateSafe(HomeFragmentDirections.actionHomeFragmentToGenreDiscoveryFragment(genre.name))
+        }
+
+        override fun onJumpToGenre(genre: DiscoveryGenre) {
+            val position = homeDataAdapter.currentList.indexOfFirst {
+                it is HomeDataModel.Media && it.section.genre == genre
+            }
+            if (position >= 0) {
+                binding.rvList.restoreTelevisionFocus(TvListFocus(position, 0, View.NO_ID))
+            }
+        }
+
+        override fun onOpenAllGenres() {
+            val genres = DiscoveryGenre.entries
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.discovery_all_genres)
+                .setItems(genres.map { getString(it.label) }.toTypedArray()) { _, index ->
+                    onOpenGenre(genres[index])
+                }
+                .setNegativeButton(R.string.cancel, null)
+                .showWithTelevisionFocus()
+        }
+
+        override fun onChoosePlatforms() {
+            showPlatformPicker()
+        }
+    }
+
+    private fun showPlatformPicker() {
+        if (platformPickerJob?.isActive == true) return
+        platformPickerJob = viewLifecycleOwner.lifecycleScope.launch {
+            val options = homeViewModel.loadPlatformOptions()
+            if (options.isNullOrEmpty()) {
+                Snackbar.make(binding.root, R.string.platforms_unavailable, Snackbar.LENGTH_SHORT).show()
+                return@launch
+            }
+            val selected = homeViewModel.selectedPlatforms.mapTo(mutableSetOf()) { it.providerId }
+            val labels = options.map { it.providerName }.toTypedArray()
+            val checked = BooleanArray(options.size) { options[it].providerId in selected }
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.choose_my_platforms)
+                .setMultiChoiceItems(labels, checked) { _, index, active ->
+                    checked[index] = active
+                }
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.done) { _, _ ->
+                    homeViewModel.savePlatforms(options.filterIndexed { index, _ -> checked[index] })
+                }
+                .showWithTelevisionFocus()
+        }
     }
 
     private fun homeMediaSuccess(listResponse: List<HomeDataModel>) {
@@ -162,7 +222,10 @@ class HomeFragment : Fragment(), TelevisionFocusNavigation {
             val focus = televisionFocus
             televisionFocus = null
             if (focus != null) {
-                list.restoreTelevisionFocus(focus)
+                val (originalRow, savedFocus) = focus
+                val diff = HomeDataModelDiffCallback()
+                val position = listResponse.indexOfFirst { diff.areItemsTheSame(originalRow, it) }
+                if (position >= 0) list.restoreTelevisionFocus(savedFocus.copy(position = position))
             } else if (bannerAdded && list.context.isTelevision && !list.hasFocus()) {
                 val layout = list.layoutManager as LinearLayoutManager
                 if (layout.findFirstVisibleItemPosition() <= 1) {
@@ -183,8 +246,20 @@ class HomeFragment : Fragment(), TelevisionFocusNavigation {
 
     override fun moveTelevisionFocusUp(focused: View): Boolean {
         val current = _binding ?: return false
-        val firstRow = homeDataAdapter.currentList.indexOfFirst {
-            it is HomeDataModel.Banner || it is HomeDataModel.Media || it is HomeDataModel.Watched
+        val rows = homeDataAdapter.currentList
+        val rowIndex = current.rvList.findContainingViewHolder(focused)?.adapterPosition
+        val mediaRow = rowIndex?.let { rows.getOrNull(it) } as? HomeDataModel.Media
+        val section = mediaRow?.section
+        if (section != null && (section.genre != null || section == HomeDataModel.Section.MY_PLATFORMS)) {
+            val headingIndex = rows.indexOfFirst { it is HomeDataModel.Header && it.section == section }
+            if (headingIndex >= 0) {
+                current.rvList.restoreTelevisionFocus(TvListFocus(headingIndex, null, R.id.headingAction))
+                return true
+            }
+        }
+        val firstRow = rows.indexOfFirst {
+            it is HomeDataModel.Banner || it is HomeDataModel.Media ||
+                it is HomeDataModel.Watched || it is HomeDataModel.Actions
         }
         return current.rvList.isInFirstTelevisionRow(focused, firstRow + 1) &&
             (activity as? MainActivity)?.focusTelevisionNavigation() == true
@@ -197,27 +272,32 @@ class HomeFragment : Fragment(), TelevisionFocusNavigation {
         return bannerButton?.requestFocus() == true || list.requestFocus()
     }
 
-    private fun navigateToSeason(show: WatchedShow) {
-        televisionFocus = binding.rvList.rememberTelevisionFocus()
-        seasonViewModel.setShowSeason(
-            tmdbId = show.tmdbId,
-            seasonName = null,
-            seasonNumber = show.seasonNumber,
-            showName = show.name,
-            seasonPosterPath = null,
-            showPoster = show.posterPath,
-            seasons = listOf()
-        )
-        findNavController().navigateSafe(R.id.action_homeFragment_to_episodesListFragment)
+    private fun resumeEpisode(show: WatchedShow) {
+        if (resumeEpisodeJob?.isActive == true) return
+        resumeEpisodeJob = viewLifecycleOwner.lifecycleScope.launch {
+            val result = homeViewModel.loadEpisodeForResumption(show)
+            if (findNavController().currentDestination?.id != R.id.homeFragment) return@launch
+            if (result == null) {
+                Toast.makeText(requireContext(), R.string.resume_episode_unavailable, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            val (playlist, index) = result
+            MPVActivity.playEpisodes(requireContext(), playlist, index)
+        }
     }
 
     private fun navigateToMedia(media: Media) {
-        televisionFocus = binding.rvList.rememberTelevisionFocus()
+        rememberHomeFocus()
         HomeFragmentDirections
             .actionHomeFragmentToFragmentMedia(media)
             .also {
                 findNavController().navigateSafe(it)
             }
+    }
+
+    private fun rememberHomeFocus() {
+        val focus = binding.rvList.rememberTelevisionFocus() ?: return
+        televisionFocus = homeDataAdapter.currentList.getOrNull(focus.position)?.let { it to focus }
     }
 
     private fun isLoading(hide: Boolean) {

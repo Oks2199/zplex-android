@@ -1,6 +1,40 @@
 # Movynex — état d'avancement
 
-Dernière mise à jour : 12 novembre 2026
+Dernière mise à jour : 1er décembre 2026
+
+## Movynex 1.0.9
+
+- Codes 14 sur téléphone et 15 sur Fire TV. La mise à jour inclut les changements de la 1.0.8 ainsi que les correctifs TV détaillés ci-dessous.
+- « Continuer la lecture » ouvre directement l'épisode affiché sur téléphone et sur TV. La progression enregistrée s'applique à l'ouverture du fichier. Un épisode terminé redémarre depuis le début lorsqu'il est choisi dans sa saison.
+- La liste de saison reste accessible depuis la fiche de la série. Elle affiche toutes les cartes et leurs états. Sur TV, le résumé défile avec la grille sous la barre supérieure. Le bouton flottant de reprise a été retiré sur téléphone et TV.
+- Sur l'émulateur TV, la carte de reprise a ouvert le fichier hors ligne de l'épisode 4 et les flèches ont atteint l'épisode 8. OK a ouvert le fichier de cet épisode. La capture de la dernière rangée est dans `dist/movynex-1.0.9-validation/`.
+- L'installation et le rendu sur le Fire Stick restent à vérifier.
+
+## Correctifs TV après le retour sur la 1.0.8
+
+- Les onglets Films/Séries de la Bibliothèque et de Ma liste disposent d'une mise en page TV avec des pastilles espacées. L'onglet actif conserve un fond et un texte coloré. Un contour intégré indique la cible de la télécommande. Le bouton OK valide le changement de catégorie.
+- La tuile du lanceur Fire TV utilise le mot-symbole existant dans un PNG opaque de 1 280 × 720 sur fond `#15171D`. Le visuel occupe 880 × 271 pixels, avec 200 pixels de marge de chaque côté (15,6 %). L'application et son activité de lancement déclarent cette même image comme icône et bannière.
+- Un changement de configuration sur l'émulateur a reproduit un plantage dans la restauration différée de la grille. Le traitement vérifie désormais que la vue concernée existe encore avant de lancer son animation.
+- Les 34 tests unitaires passent en debug et en release Fire TV. Les deux variantes compilent et le lint Fire TV relève 0 erreur. La présence du PNG, ses dimensions et ses marges dans l'APK, ainsi que la signature Fire TV et l'alignement ZIP, sont vérifiés.
+- La navigation et le rendu des onglets ont été vérifiés sur l'émulateur TV en 1080p et en 720p avec le texte à 125 %. Les essais couvrent le déplacement du focus, la validation par OK, l'état vide de la Bibliothèque, l'accès à la grille de Ma liste, le retour aux onglets et la recréation de la vue après un changement de taille de texte. Les captures sont dans `dist/tv-tabs-launcher-fix/`.
+- Ces correctifs sont inclus dans le code de la 1.0.9. Leur rendu sur le lanceur Fire OS reste à vérifier.
+
+## Movynex 1.0.8 livrée pour essai
+
+- Téléphone : `H:\Downloads\Movynex-1.0.8.apk` (39 530 242 octets, ARM64, API 31, code 13). SHA-256 `2C4D780E89E1EE108D2E0EE1279A91C33309ABA53EE2C5D59928BC013F70CEFC`.
+- Fire TV : `H:\Downloads\Movynex-1.0.8-FireTV-ARMv7.apk` (36 350 773 octets, ARM 32 bits, API 30, code 14). SHA-256 `C8AFF805D06D9CDCC2E2B353B6A7E0965EDC5C88DB20B170BDF2EA468E25E730`.
+- Les deux releases ciblent l'API 36. Le package et le certificat de signature v2 correspondent à ceux de la 1.0.7 de chaque appareil. Le libellé Movynex, la version, l'ABI, les paramètres OAuth, les clés API, MPV et l'alignement ZIP ont été vérifiés. Les empreintes des copies correspondent à celles des APK vérifiées dans `dist/movynex-1.0.8-code13-14/`.
+- Le [workflow de signature Cursed Crew](https://github.com/Oks2199/zplex-android/actions/runs/43759422019) a signé les données v2 de l'APK téléphone compilée en local. La branche temporaire de signature a été supprimée après vérification. Les modifications de la 1.0.8 sont dans le dossier de travail local sur `codex/movynex-launcher-player`.
+
+- Le M de l'icône téléphone est réduit de 18 % dans les calques adaptatifs, y compris en debug et en monochrome.
+- La variante Fire TV utilise une tuile 16:9 avec le mot-symbole sur fond sombre pour la bannière et l'icône du lanceur.
+- Pendant la lecture, les commandes se masquent au bout de cinq secondes d'inactivité, avec un délai adapté aux réglages d'accessibilité. Une flèche, OK ou Menu les affiche sur TV. Elles restent visibles lorsque la lecture est mise en pause depuis les commandes.
+- Les 34 tests unitaires passent pour chacune des variantes debug, release téléphone et release Fire TV. Le lint Fire TV ne relève aucune erreur.
+- Sur l'émulateur Android TV, un clip local a permis de vérifier le masquage en cours de lecture, la réouverture avec une flèche ou OK, le maintien à l'écran en pause, le masquage après reprise et la bascule avec Menu.
+- L'utilisateur a confirmé le fonctionnement général de la 1.0.8 sur le Fire Stick après son transfert ADB dans `Download/`, dont l'empreinte a été vérifiée. Le retour visuel suivant relève les problèmes d'onglets et de tuile traités ci-dessus. L'essai sur téléphone reste à faire.
+- À découvrir affiche le Top 10 mondial de la semaine, les dates françaises sur les affiches cinéma, la rangée française générale de streaming et « Sur mes plateformes » selon la sélection de l'appareil. Les deux rangées de streaming attribuent les données à JustWatch.
+- Huit rangées de genres complètent l'accueil. « Voir tout » ouvre une grille paginée avec les filtres Tout, Films et Séries. « Tous les genres » ouvre la liste complète. Les raccourcis TV sautent à la première affiche de leur rangée.
+- Les données de démonstration sur l'émulateur TV ont permis de vérifier les rangs, les dates, l'enregistrement d'une plateforme et l'affichage des deux rangées de streaming. La télécommande a été vérifiée pour le saut vers Action, l'ouverture par « Voir tout », les filtres, le retour de focus et l'accès à « Tous les genres ». Le nouvel accueil reste à vérifier sur téléphone et avec les réponses TMDB réelles.
 
 ## Livraison 1.0.7 avec profil et badge « Vu »
 
@@ -285,7 +319,7 @@ Cette décision a évolué le 13 septembre 2026 : l'utilisateur a validé une vr
 - `origin` : `https://github.com/Oks2199/zplex-android.git`.
 - `upstream` : `https://github.com/ZPlexLabs/zplex-android.git`.
 - La 1.0.6 a été intégrée à `main` au commit de fusion `fdf4e01`.
-- La [pull request n°4](https://github.com/Oks2199/zplex-android/pull/4), issue de `codex/fire-tv-interface`, suit l'intégration du code de la 1.0.7 livrée.
+- La [pull request n°4](https://github.com/Oks2199/zplex-android/pull/4), issue de `codex/fire-tv-interface`, a intégré la 1.0.7 dans `main` au commit `a985779`.
 - `codex/watchlist-navigation` conserve la branche ayant servi à la pull request n°3 ; son contenu est intégré dans `main`.
 - `codex/oauth-restoration` conserve l'historique de restauration du lecteur OAuth direct.
 - `codex/saf-migration` au commit `cd27201` conserve l'expérience SAF abandonnée pour la lecture distante.
@@ -323,7 +357,7 @@ Cette décision a évolué le 13 septembre 2026 : l'utilisateur a validé une vr
 
 ## Validation restante
 
-- Le fonctionnement général de Movynex 1.0.7 est confirmé par l'utilisateur sur ses deux appareils. Les contrôles ciblés encore ouverts figurent dans la section « Interface télévision ».
+- Essayer la mise à jour 1.0.8 sur téléphone, puis les correctifs TV sur le Stick avec une prochaine APK. Le fonctionnement général de la 1.0.8 sur le Stick est confirmé par l'utilisateur.
 - Ne reprendre le chantier bilingue de `LANGUAGE_AUDIT.md` que si le besoin familial évolue.
 
 ## Dette et améliorations futures

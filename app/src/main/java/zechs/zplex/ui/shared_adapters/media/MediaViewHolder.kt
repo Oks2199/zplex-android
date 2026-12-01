@@ -9,13 +9,16 @@ import zechs.zplex.databinding.ItemMediaBinding
 import zechs.zplex.ui.shared_adapters.showWatchedBadge
 import zechs.zplex.utils.Constants.TMDB_IMAGE_PREFIX
 import zechs.zplex.utils.glide.GlideApp
+import zechs.zplex.utils.util.Converter
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 class MediaViewHolder(
     private val itemBinding: ItemMediaBinding,
     val mediaAdapter: MediaAdapter
 ) : RecyclerView.ViewHolder(itemBinding.root) {
 
-    fun bind(media: Media, watched: Boolean) {
+    fun bind(media: Media, watched: Boolean, position: Int) {
 
         val mediaPosterUrl = if (media.poster_path == null) {
             R.drawable.no_poster
@@ -27,7 +30,20 @@ class MediaViewHolder(
 
         itemBinding.apply {
             seasonNumber.text = media.name ?: media.title
-            root.contentDescription = seasonNumber.text.takeUnless { mediaAdapter.rating }
+            val rank = (position + 1).takeIf { mediaAdapter.posterStyle == MediaAdapter.PosterStyle.RANKED }
+            val date = if (mediaAdapter.posterStyle == MediaAdapter.PosterStyle.CINEMA) {
+                Converter.parseIsoDateOrNull(media.release_date)?.format(cinemaDateFormat)
+            } else null
+            posterRank.isVisible = rank != null
+            posterRank.text = rank?.toString()
+            posterDate.isVisible = date != null
+            posterDate.text = date
+            root.contentDescription = when {
+                rank != null -> root.context.getString(R.string.discovery_rank_description, rank, seasonNumber.text)
+                date != null -> root.context.getString(R.string.discovery_release_description, seasonNumber.text, date)
+                mediaAdapter.rating -> null
+                else -> seasonNumber.text
+            }
             episodeCount.text = rating.take(3)
             if (mediaAdapter.rating) {
                 ratingView.isVisible = true
@@ -52,5 +68,9 @@ class MediaViewHolder(
 
     fun bindWatched(watched: Boolean) = itemBinding.run {
         root.showWatchedBadge(itemPoster, watchedBadge, watched)
+    }
+
+    companion object {
+        private val cinemaDateFormat = DateTimeFormatter.ofPattern("d MMM", Locale.FRENCH)
     }
 }

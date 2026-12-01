@@ -13,6 +13,12 @@ data class MovieWatchProvidersResponse(
 
 @Keep
 @JsonClass(generateAdapter = true)
+data class WatchProviderList(
+    val results: List<WatchProvider> = emptyList()
+)
+
+@Keep
+@JsonClass(generateAdapter = true)
 data class CountryWatchProviders(
     val link: String? = null,
     val flatrate: List<WatchProvider> = emptyList(),

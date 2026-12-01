@@ -3,12 +3,16 @@ package zechs.zplex.data.repository
 import android.util.Log
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import okhttp3.ResponseBody.Companion.toResponseBody
+import retrofit2.HttpException
 import retrofit2.Response
 import zechs.zplex.data.local.MovieDao
 import zechs.zplex.data.local.ShowDao
 import zechs.zplex.data.local.api_cache.ApiCacheDao
 import zechs.zplex.data.model.ApiCache
+import zechs.zplex.data.model.DiscoveryGenre
 import zechs.zplex.data.model.MediaType
 import zechs.zplex.data.model.Order
 import zechs.zplex.data.model.SortBy
@@ -17,6 +21,9 @@ import zechs.zplex.data.model.entities.Show
 import zechs.zplex.data.model.tmdb.keyword.TmdbKeyword
 import zechs.zplex.data.model.tmdb.availability.MovieReleaseDatesResponse
 import zechs.zplex.data.model.tmdb.availability.MovieWatchProvidersResponse
+import zechs.zplex.data.model.tmdb.availability.WatchProvider
+import zechs.zplex.data.model.tmdb.availability.WatchProviderList
+import zechs.zplex.data.model.tmdb.keyword.KeywordResponse
 import zechs.zplex.data.model.tmdb.media.MovieResponse
 import zechs.zplex.data.model.tmdb.media.TvResponse
 import zechs.zplex.data.model.tmdb.search.SearchResponse
@@ -42,6 +49,7 @@ class TmdbRepository @Inject constructor(
         private const val TAG = "TmdbRepository"
         private const val THIRTY_DAYS_MILLIS = CACHE_TTL_IN_DAYS * 24 * 60 * 60 * 1000L
         private const val ONE_DAY_MILLIS = 24 * 60 * 60 * 1000L
+        private const val HOME_FEED_CACHE_MILLIS = 60 * 60 * 1000L
         private const val CACHE_ENABLED = true
     }
 
@@ -392,7 +400,7 @@ class TmdbRepository @Inject constructor(
 
     suspend fun getTrending(
         timeWindow: String
-    ) = tmdbApi.getTrending(timeWindow)
+    ) = cachedHomeFeed("home_trending_$timeWindow") { tmdbApi.getTrending(timeWindow) }
 
     suspend fun getUpcoming(page: Int) = tmdbApi.getUpcoming(page = page)
 
@@ -429,11 +437,91 @@ class TmdbRepository @Inject constructor(
         release_date_end = dateEnd
     )
 
-    suspend fun getNowPlaying() = tmdbApi.getNowPlaying()
+    suspend fun getNowPlaying() = cachedHomeFeed("home_theatres_FR") { tmdbApi.getNowPlaying() }
 
-    suspend fun getStreamingMovies() = tmdbApi.getStreamingMovies()
+    suspend fun getStreamingMovies(providerIds: Set<Int> = emptySet()): Response<SearchResponse> {
+        val providers = providerIds.toProviderQuery()
+        return cachedHomeFeed("home_streaming_FR_movie_${providers.orEmpty()}") {
+            tmdbApi.getStreamingMovies(providers = providers)
+        }
+    }
 
-    suspend fun getStreamingShows() = tmdbApi.getStreamingShows()
+    suspend fun getStreamingShows(providerIds: Set<Int> = emptySet()): Response<SearchResponse> {
+        val providers = providerIds.toProviderQuery()
+        return cachedHomeFeed("home_streaming_FR_tv_${providers.orEmpty()}") {
+            tmdbApi.getStreamingShows(providers = providers)
+        }
+    }
+
+    private fun Set<Int>.toProviderQuery(): String? =
+        takeIf { it.isNotEmpty() }?.sorted()?.joinToString("|")
+
+    private suspend fun cachedHomeFeed(key: String, fetch: suspend () -> Response<SearchResponse>) =
+        Response.success(cachedDiscovery(key, SearchResponse::class.java, HOME_FEED_CACHE_MILLIS, fetch))
+
+    suspend fun getFrenchStreamingProviders(): List<WatchProvider> = coroutineScope {
+        val lists = listOf(MediaType.movie, MediaType.tv).map { type ->
+            async {
+                cachedDiscovery("watch_provider_list_FR_$type", WatchProviderList::class.java) {
+                    tmdbApi.getWatchProviderList(type)
+                }.results
+            }
+        }
+        lists.flatMap { it.await() }
+            .sortedWith(compareBy<WatchProvider> { it.displayPriority }.thenBy { it.providerName })
+            .distinctBy { it.providerId }
+    }
+
+    suspend fun getDiscoveryGenre(
+        genre: DiscoveryGenre,
+        type: MediaType,
+        page: Int = 1
+    ): SearchResponse = cachedDiscovery(
+        "discovery_genre_${genre.name}_${type}_$page",
+        SearchResponse::class.java
+    ) {
+        val genreId = if (type == MediaType.movie) genre.movieId else genre.tvId
+        val keywords = if (genreId == null) {
+            genre.tvKeywords.mapNotNull { name ->
+                cachedDiscovery("discovery_keyword_$name", KeywordResponse::class.java) {
+                    tmdbApi.searchKeyword(query = name)
+                }.results.firstOrNull { it.name.equals(name, ignoreCase = true) }?.id
+            }.takeIf { it.isNotEmpty() }?.joinToString("|")
+        } else null
+        if (genreId == null && keywords == null) {
+            Response.success(SearchResponse(page, mutableListOf(), 0, 0))
+        } else {
+            tmdbApi.getBrowse(
+                media_type = type,
+                sort_by = "popularity.desc",
+                page = page,
+                with_keywords = keywords,
+                with_genres = genreId
+            )
+        }
+    }
+
+    private suspend fun <T : Any> cachedDiscovery(
+        key: String,
+        type: Class<T>,
+        cacheDurationMillis: Long = ONE_DAY_MILLIS,
+        fetch: suspend () -> Response<T>
+    ): T {
+        val cached = apiCacheDao.getCacheById(key)
+        if (cached != null && cached.expiration >= System.currentTimeMillis()) {
+            runCatching { gson.fromJson(cached.body, type) }.getOrNull()?.let { return it }
+        }
+        val response = fetch()
+        if (!response.isSuccessful) throw HttpException(response)
+        val body = checkNotNull(response.body())
+        apiCacheDao.addCache(ApiCache(
+            id = key,
+            body = gson.toJson(body),
+            classType = type.name,
+            expiration = System.currentTimeMillis() + cacheDurationMillis
+        ))
+        return body
+    }
 
     suspend fun getShowsFromCompany(
         companyId: Int,

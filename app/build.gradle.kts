@@ -30,6 +30,7 @@ require(!fireTvTest || !fireTvRelease) {
     "Choisissez une seule variante Fire TV par compilation."
 }
 val isFireTv = fireTvTest || fireTvRelease
+val fireTvLauncherIcon = "@drawable/movynex_tv_banner"
 val releaseKeystorePath = providers.environmentVariable("MOVYNEX_KEYSTORE_PATH").orNull
 val releaseKeystorePassword = providers.environmentVariable("MOVYNEX_KEYSTORE_PASSWORD").orNull
 val releaseKeyAlias = providers.environmentVariable("MOVYNEX_KEY_ALIAS").orNull
@@ -49,9 +50,8 @@ android {
         applicationId = "com.cursedcrew.movynex"
         minSdk = 31
         targetSdk = 36
-        // Keep the version displayed on both devices and advance their update codes.
-        versionCode = if (fireTvRelease) 13 else 12
-        versionName = "1.0.7"
+        versionCode = if (fireTvRelease) 15 else 14
+        versionName = "1.0.9"
 
         buildConfigField("String", "TMDB_API_KEY", "\"${tmdbApiKey}\"")
         buildConfigField("String", "OMDB_API_KEY", "\"${omdbApiKey}\"")
@@ -89,8 +89,8 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-DEBUG"
-            manifestPlaceholders["icon"] = "@mipmap/ic_launcher_debug"
-            manifestPlaceholders["roundIcon"] = "@mipmap/ic_launcher_debug_round"
+            manifestPlaceholders["icon"] = if (isFireTv) fireTvLauncherIcon else "@mipmap/ic_launcher_debug"
+            manifestPlaceholders["roundIcon"] = if (isFireTv) fireTvLauncherIcon else "@mipmap/ic_launcher_debug_round"
         }
 
         release {
@@ -105,8 +105,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            manifestPlaceholders["icon"] = "@mipmap/ic_launcher"
-            manifestPlaceholders["roundIcon"] = "@mipmap/ic_launcher_round"
+            manifestPlaceholders["icon"] = if (isFireTv) fireTvLauncherIcon else "@mipmap/ic_launcher"
+            manifestPlaceholders["roundIcon"] = if (isFireTv) fireTvLauncherIcon else "@mipmap/ic_launcher_round"
         }
     }
 

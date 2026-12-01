@@ -20,17 +20,18 @@ Ce fichier contient les règles persistantes à respecter lors de toute modifica
 
 ## Identité graphique
 
-- L'icône Android utilise le grand monogramme **M** bleu/violet sur fond `#15171D`.
+- L'icône Android utilise le monogramme **M** bleu/violet centré sur fond `#15171D`, avec une marge suffisante dans les masques des lanceurs.
 - Les couches release sont `app/src/main/res/mipmap-*/ic_launcher_foreground.png`.
 - Les variantes debug et monochromes doivent rester cohérentes avec la release et ne contenir aucun ancien visuel.
 - Le mot-symbole horizontal est `app/src/main/res/drawable-nodpi/movynex_wordmark.png`.
+- La tuile Fire TV utilise le mot-symbole centré sur un fond sombre au format 16:9.
 - Sur l'accueil, afficher le mot-symbole dans la barre supérieure. Sur les autres écrans, conserver les titres fonctionnels.
 - Toute ressource de marque doit rester lisible sur fond sombre et dans les masques Android ronds, carrés ou adaptatifs.
 - Afficher les affiches et portraits TMDB dans un cadre vertical `2:3` avec `centerCrop` : les rares sources dans un autre ratio doivent être recadrées, jamais étirées ni autorisées à modifier la hauteur d'une carte.
 
 ## Version et compatibilité
 
-- Version livrée de référence : `versionName = 1.0.7`, code 12 sur téléphone et code 13 sur Fire TV.
+- Version livrée de référence : `versionName = 1.0.8`, code 13 sur téléphone et code 14 sur Fire TV.
 - La release téléphone utilise l'API minimale 31 et `arm64-v8a`. La compilation et la cible sont à l'API 36.
 - Pour Fire OS 8, la release est activée avec `-PmovynexFireTv=true`. Elle utilise l'API minimale 30 et `armeabi-v7a`, et conserve l'identifiant `com.cursedcrew.movynex.firetv.debug` de l'installation Fire TV existante.
 - Incrémenter `versionCode` pour chaque APK destinée à remplacer une version déjà installée.
@@ -80,13 +81,16 @@ Ce fichier contient les règles persistantes à respecter lors de toute modifica
 
 ## Accueil
 
-- Conserver l'ordre logique suivant : bannière, Continuer la lecture, Sur votre Drive, Ma liste, séparateur À découvrir, Tendances de la semaine, Actuellement au cinéma, puis Disponibles en streaming en France. Toute section vide disparaît, sauf la bannière lorsqu'un candidat valable existe.
+- Conserver l'ordre logique suivant : bannière, Continuer la lecture, Sur votre Drive, Ma liste, séparateur À découvrir, Tendances de la semaine, Actuellement au cinéma, Disponibles en streaming en France, Sur mes plateformes, puis les rangées Action, Aventure, Comédie, Science-fiction, Thriller, Policier, Horreur et Animation. Toute rangée vide disparaît. L'action de choix des plateformes reste disponible.
 - La bannière privilégie un média présent sur le Drive. Un média externe doit porter un libellé « Au cinéma » ou indiquer sa plateforme française ; toute donnée de plateforme conserve l'attribution JustWatch.
 - La bannière utilise une grande affiche TMDB verticale `2:3` sur téléphone et un visuel de fond TMDB en paysage sur TV. Le titre, le type, l'année, la note et l'origine sont superposés sur un dégradé. Le bouton « Voir la fiche » ouvre les détails du média.
 - Continuer la lecture affiche uniquement une lecture réellement commencée, non terminée et encore associée à une source Drive ou hors ligne. Un épisode doit conserver la référence du fichier exact utilisé pour la lecture.
+- Dans « Continuer la lecture », une carte de série ouvre directement le lecteur à la position enregistrée pour l'épisode affiché. La fiche de la série mène à la liste complète des saisons et des épisodes sur téléphone et sur TV.
 - Sur votre Drive est trié par date d'ajout et exclut les médias déjà affichés dans Continuer la lecture. Ma liste contient uniquement les médias enregistrés qui ne sont présents ni sur le Drive ni hors ligne.
 - Les tendances TMDB sont mondiales et utilisent la fenêtre hebdomadaire avec des métadonnées françaises ; ne jamais les présenter comme des tendances spécifiquement françaises.
 - Les sorties cinéma utilisent la région `FR`. Les suggestions de streaming utilisent `watch_region=FR` et les modes `flatrate`, `free` ou `ads`, jamais l'endpoint des séries actuellement diffusées.
+- Afficher les rangs du Top 10 hebdomadaire et les dates cinéma françaises connues sur les affiches. Conserver la rangée de streaming générale et l'attribution JustWatch pour les deux rangées de streaming. La sélection des plateformes est propre à chaque appareil.
+- Les raccourcis des genres sous À découvrir sur TV donnent le focus à la première affiche de leur rangée. « Voir tout » ouvre la grille du genre avec les choix Tout, Films et Séries. « Tous les genres » donne aussi accès à Drame, Fantastique, Romance, Documentaire, Historique, Guerre, Western et Famille.
 
 ## Clés API, jetons et signature
 
