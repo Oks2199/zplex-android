@@ -5,8 +5,8 @@ Dernière mise à jour : 1er décembre 2026
 ## Movynex 1.0.12 et cast Google Drive
 
 - Un nouvel essai du téléphone a échoué et le décodeur Orange a conservé l’adresse du clip de test précédent. Une sonde Android reprenant le relais réseau a ensuite lu un clip local sur le décodeur et a repris à 4 secondes.
-- L’APK téléphone 1.0.11 livrée ne contient pas `FileResponse`. R8 supprime cette classe que Retrofit et Moshi utilisent pour lire les métadonnées Drive nécessaires au cast. Le correctif ajoute `@Keep`, comme sur les autres modèles Drive lus par réflexion.
-- L’inspection DEX de la 1.0.11 livrée confirme l’absence du modèle. La validation avec une vidéo Drive depuis le téléphone reste à faire sur la 1.0.12.
+- L’inspection DEX de l’APK téléphone 1.0.11 a confirmé que R8 avait supprimé `FileResponse`, la classe utilisée par Retrofit et Moshi pour lire les métadonnées Drive nécessaires au cast. Le correctif ajoute `@Keep`, comme sur les autres modèles Drive lus par réflexion.
+- Le 1er décembre 2026, l’utilisateur a confirmé le cast d’une vidéo Google Drive depuis Movynex 1.0.12 sur son téléphone vers le Décodeur TV 6 d’Orange.
 - Les deux APK finales 1.0.12 contiennent le modèle `FileResponse`, ses six champs et le type de réponse utilisable par Retrofit après l’optimisation R8. Les 37 tests unitaires passent sur chaque variante et le lint ne signale aucune erreur.
 - Téléphone, ARM64 et code 19. `H:\Downloads\Movynex-1.0.12-code19.apk` (40 733 436 octets). SHA-256 `31A6ED93C6F3FBC0D980B5706F2ED5F3B583EFF60846493CBCA84295BCFFDE6F`.
 - Fire TV, ARMv7 et code 21. `H:\Downloads\Movynex-1.0.12-FireTV-ARMv7-code21.apk` (37 834 020 octets). SHA-256 `1E5B1B085CDF5BE1C3CC1CD212792CD3C3DEF221B61D28925AAAA563A4F61F36`.
@@ -20,7 +20,7 @@ Dernière mise à jour : 1er décembre 2026
 Les APK de cette livraison sont conservées dans `dist/movynex-1.0.12-code19-21/anciens-apk/` depuis leur remplacement dans `H:\Downloads`.
 
 - La résolution DNS inverse effectuée par NanoHTTPD avant de répondre au décodeur retardait le chargement du flux de plus de cinq secondes. Le relais utilise désormais l’adresse IP du récepteur. Le chargement DLNA dispose d’un délai plus long et la reprise attend que le récepteur indique que la lecture a démarré.
-- Le relais Movynex compilé, lancé depuis le PC avec un clip MP4 local, a été vérifié sur le décodeur. Il a accepté le lien en 188 ms et la lecture a repris à 4 secondes. Le décodeur a ensuite indiqué une position de 5,320 secondes. La validation depuis l’application téléphone avec un fichier Google Drive reste à faire.
+- Le relais Movynex compilé, lancé depuis le PC avec un clip MP4 local, a été vérifié sur le décodeur. Il a accepté le lien en 188 ms et la lecture a repris à 4 secondes. Le décodeur a ensuite indiqué une position de 5,320 secondes. Le cast depuis le téléphone avec un fichier Google Drive a été confirmé sur la 1.0.12.
 - Téléphone, ARM64 et code 18. `H:\Downloads\Movynex-1.0.11-code18.apk` (40 733 436 octets). SHA-256 `DCCD6AE270E2FC83E46F55F8133D42A94530C254B2A93FDD20745E3E478A6295`.
 - Fire TV, ARMv7 et code 20. `H:\Downloads\Movynex-1.0.11-FireTV-ARMv7-code20.apk` (37 834 020 octets). SHA-256 `8E50CDB7D6241BF28D28FF827C0C87E1A7DC5CD8E678ABF695405E564F6227F5`.
 - Les 37 tests unitaires passent sur chaque variante release. Le lint ne relève aucune erreur. Les identifiants, architectures, versions, certificats v2, paramètres privés, bibliothèques MPV et alignements ZIP sont vérifiés. Le téléphone utilise le [workflow de signature Cursed Crew](https://github.com/Oks2199/zplex-android/actions/runs/46694961478).
@@ -181,7 +181,7 @@ Les fichiers de cette première livraison sont archivés dans `dist/movynex-1.0.
 
 ## Versions précédentes
 
-Movynex 1.0.6 (`versionCode = 10`) est intégrée à `main`, construite, signée, vérifiée et livrée. L'APK finale, basée sur le commit de fusion `fdf4e01`, se trouve dans `H:\Downloads\Movynex-1.0.6.apk`. Cette version regroupe la séparation Bibliothèque/Ma liste, la navigation à trois destinations, l'harmonisation des affiches, la restructuration complète de l'accueil et la nouvelle bannière verticale inspirée de Netflix. Le 14 septembre 2026, l'utilisateur a confirmé que la mise à jour installée fonctionne correctement.
+Movynex 1.0.6 (`versionCode = 10`) a été intégrée à `main`, construite, signée, vérifiée et livrée. L’APK finale, basée sur le commit de fusion `fdf4e01`, avait été livrée sous `H:\Downloads\Movynex-1.0.6.apk`. Cette version regroupe la séparation Bibliothèque/Ma liste, la navigation à trois destinations, l'harmonisation des affiches, la restructuration complète de l'accueil et la nouvelle bannière verticale inspirée de Netflix. Le 14 septembre 2026, l'utilisateur a confirmé que la mise à jour installée fonctionne correctement.
 
 La 1.0.5 livre l'amélioration des séries intégrée au commit `7447e33` : exploration complète des saisons et épisodes, plateformes françaises par série et saison, résumé des épisodes disponibles et états explicites pour chaque épisode.
 
@@ -429,9 +429,9 @@ Cette décision a évolué le 13 septembre 2026 : l'utilisateur a validé une vr
 - Aucune valeur de secret n'est enregistrée dans la documentation.
 - La clé Cursed Crew fonctionne dans GitHub Actions, mais aucune copie privée originale du fichier n'a été retrouvée dans le dépôt ou les emplacements locaux parcourus. Une sauvegarde chiffrée externe reste à localiser ou à confirmer.
 
-## Validation restante
+## Validations restantes
 
-- Essayer le cast depuis la 1.0.12 sur le téléphone avec un fichier Google Drive, notamment la reprise sur le Décodeur TV 6 d’Orange.
+- Vérifier séparément la pause, le déplacement et la reprise depuis le téléphone lors d’un cast DLNA sur le Décodeur TV 6 d’Orange. La lecture d’une vidéo Drive a été confirmée par l’utilisateur.
 - Vérifier le transfert et la reprise sur un récepteur Google Cast physique.
 - Ne reprendre le chantier bilingue de `LANGUAGE_AUDIT.md` que si le besoin familial évolue.
 

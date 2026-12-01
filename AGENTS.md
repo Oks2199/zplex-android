@@ -55,7 +55,7 @@ Ce fichier contient les règles persistantes à respecter lors de toute modifica
 - Ne jamais recréer ou remplacer le Client ID, le Client Secret, les scopes ou l'audience sans demande explicite.
 - Un changement de scope impose normalement une nouvelle autorisation Google aux utilisateurs.
 - Ne jamais écrire les identifiants OAuth, codes d'autorisation, jetons ou clés d'API dans Git ou dans une réponse utilisateur.
-- Le trafic HTTP en clair autorisé dans le manifeste sert au retour OAuth local sur `127.0.0.1`; ne pas le retirer sans remplacer ce mécanisme.
+- Le trafic HTTP en clair autorisé dans le manifeste sert au retour OAuth local sur `127.0.0.1` et aux commandes DLNA sur le réseau local. Préserver ces deux usages lors d’une modification de la configuration réseau.
 
 ## Lecture Google Drive
 

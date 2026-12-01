@@ -51,7 +51,7 @@ Depuis la 1.0.10, l’icône **Caster** ouvre **Caster sur un appareil** depuis 
 
 Le panneau recherche les Chromecast et téléviseurs compatibles Google Cast, ainsi que les récepteurs DLNA capables de recevoir une commande de lecture. Le récepteur doit savoir lire le format de la vidéo. Un MP4 en H.264/AAC est un point de départ pour les essais. L’avance et la reprise dépendent des commandes prises en charge par l’appareil. [Google Cast](https://developers.google.com/cast/docs/media) · [UPnP AVTransport](https://upnp.org/specs/av/UPnP-av-AVTransport-v1-Service.pdf)
 
-Sur le Décodeur TV 6 d’Orange, allume le décodeur puis sélectionne **Decodeur TV Orange**. La lecture et la reprise en DLNA ont été vérifiées avec un clip MP4 local. L’essai du cast d’une vidéo Drive depuis la 1.0.12 sur le téléphone reste à faire. [Suivi du projet](progress.md)
+Sur le **Décodeur TV 6 d’Orange**, allume le décodeur puis sélectionne **Decodeur TV Orange** dans Movynex. Le cast d’une vidéo Google Drive depuis le téléphone a été confirmé par l’utilisateur avec la 1.0.12. [Suivi du projet](progress.md)
 
 ## Organisation de Google Drive
 
