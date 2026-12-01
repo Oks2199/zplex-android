@@ -2,6 +2,12 @@
 
 Dernière mise à jour : 1er décembre 2026
 
+## Movynex 1.0.12 et cast Google Drive
+
+- Un nouvel essai du téléphone a échoué et le décodeur Orange a conservé l’adresse du clip de test précédent. Une sonde Android reprenant le relais réseau a ensuite lu un clip local sur le décodeur et a repris à 4 secondes.
+- L’APK téléphone 1.0.11 livrée ne contient pas `FileResponse`. R8 supprime cette classe que Retrofit et Moshi utilisent pour lire les métadonnées Drive nécessaires au cast. Le correctif ajoute `@Keep`, comme sur les autres modèles Drive lus par réflexion.
+- L’inspection DEX de la 1.0.11 livrée confirme l’absence du modèle. La validation avec une vidéo Drive depuis le téléphone reste à faire sur la 1.0.12.
+
 ## Movynex 1.0.11 et cast vers le décodeur Orange TV 6
 
 - La résolution DNS inverse effectuée par NanoHTTPD avant de répondre au décodeur retardait le chargement du flux de plus de cinq secondes. Le relais utilise désormais l’adresse IP du récepteur. Le chargement DLNA dispose d’un délai plus long et la reprise attend que le récepteur indique que la lecture a démarré.
@@ -416,7 +422,7 @@ Cette décision a évolué le 13 septembre 2026 : l'utilisateur a validé une vr
 
 ## Validation restante
 
-- Essayer le cast depuis la 1.0.11 sur le téléphone avec un fichier Google Drive, notamment la reprise sur le Décodeur TV 6 d’Orange.
+- Essayer le cast depuis la 1.0.12 sur le téléphone avec un fichier Google Drive, notamment la reprise sur le Décodeur TV 6 d’Orange.
 - Vérifier le transfert et la reprise sur un récepteur Google Cast physique.
 - Ne reprendre le chantier bilingue de `LANGUAGE_AUDIT.md` que si le besoin familial évolue.
 

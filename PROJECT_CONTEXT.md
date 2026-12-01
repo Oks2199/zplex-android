@@ -49,7 +49,7 @@ Un push applicatif sur `main` déclenche les tests et la construction. Il faut l
 - Package téléphone installé : `com.cursedcrew.movynex`
 - Namespace Kotlin historique : `zechs.zplex`
 - Projet Gradle : `Movynex`
-- Version livrée pour téléphone : `versionCode = 18`, `versionName = 1.0.11`
+- Version de référence pour téléphone : `versionCode = 19`, `versionName = 1.0.12`
 - Android minimum : API 31
 - Android cible et compilation : API 36
 - Architecture distribuée : `arm64-v8a`
@@ -160,9 +160,9 @@ Le Fire TV Stick 4K Max de deuxième génération fonctionne sous Fire OS 8 (And
 .\gradlew.bat -PmovynexFireTv=true :app:testFireTvReleaseUnitTest :app:assembleFireTvRelease :app:lintFireTvRelease
 ```
 
-La variante non débogable `fireTvRelease` produit une APK `armeabi-v7a` dans `app\build\outputs\apk\fireTv\release\`. Elle garde le package installé `com.cursedcrew.movynex.firetv.debug` et le certificat du keystore local utilisé pour les précédentes APK Fire TV. L'empreinte SHA-256 de ce certificat est `08c9155d9faffd5438f652b8f60ae066c30dadf1c71623d6203d31e579b91b72`. Le suffixe de l'identifiant est interne. La version affichée est `1.0.11` et le code 20 succède au code 19. L'APK conserve l'entrée pour le lanceur TV.
+La variante non débogable `fireTvRelease` produit une APK `armeabi-v7a` dans `app\build\outputs\apk\fireTv\release\`. Elle garde le package installé `com.cursedcrew.movynex.firetv.debug` et le certificat du keystore local utilisé pour les précédentes APK Fire TV. L'empreinte SHA-256 de ce certificat est `08c9155d9faffd5438f652b8f60ae066c30dadf1c71623d6203d31e579b91b72`. Le suffixe de l'identifiant est interne. La version affichée est `1.0.12` et le code 21 succède au code 20. L'APK conserve l'entrée pour le lanceur TV.
 
-Les APK livrées de la 1.0.11 sont `H:\Downloads\Movynex-1.0.11-code18.apk` pour le téléphone et `H:\Downloads\Movynex-1.0.11-FireTV-ARMv7-code20.apk` pour le Stick. Le Fire Stick a installé le code 20 en remplacement du code 19 et a conservé la date de première installation. Les empreintes et les validations figurent dans `progress.md`. Les APK remplacées sont archivées localement dans les dossiers de livraison sous `dist/`.
+Les chemins de livraison de la 1.0.12 sont `H:\Downloads\Movynex-1.0.12-code19.apk` pour le téléphone et `H:\Downloads\Movynex-1.0.12-FireTV-ARMv7-code21.apk` pour le Stick. Les empreintes et les validations figurent dans `progress.md`. Les APK remplacées sont archivées localement dans les dossiers de livraison sous `dist/`.
 
 L'interface TV est sélectionnée par le mode télévision d'Android. Les ressources `layout-television` et `values-television` sont communes à la variante Fire TV et au debug standard lancé sur un émulateur Android TV. Une barre horizontale en haut regroupe Accueil, Bibliothèque, Ma liste, la recherche et les réglages. Le contour marque la cible de la télécommande et la pastille indique la destination ouverte. L'accueil TV utilise le visuel TMDB en paysage avec un dégradé et le bouton « Voir la fiche ». Le parcours de connexion 1.0.7 est décrit dans la section Google Cloud et OAuth.
 
@@ -178,7 +178,7 @@ Relier le PC et le Stick au même réseau, activer le débogage ADB dans les opt
 $adbFireTv = 'C:\Users\Utilisateur\AppData\Local\Android\Sdk\platform-tools\adb.exe'
 $cibleFireTv = 'ADRESSE_IP_DU_STICK:5555'
 & $adbFireTv connect $cibleFireTv
-& $adbFireTv -s $cibleFireTv install --no-streaming -r 'H:\Downloads\Movynex-1.0.11-FireTV-ARMv7-code20.apk'
+& $adbFireTv -s $cibleFireTv install --no-streaming -r 'H:\Downloads\Movynex-1.0.12-FireTV-ARMv7-code21.apk'
 ```
 
 L'option `-r` remplace la version installée en conservant ses données. Sur le Stick, cette méthode a installé la 1.0.7 (code 13) en conservant la date de première installation. Le partage Web de X-plore avait refusé l'accès aux dossiers avec une erreur 403 « Fonction Premium » ; la mise à jour via ADB a fonctionné.
@@ -432,6 +432,7 @@ Les fiches de film et d’épisode, les cartes d’épisodes et la barre du lect
 - Le cast direct vers un Fire Stick sans Movynex TV reste à résoudre. Amazon Fling disposait d’un lecteur intégré à Fire TV. Amazon a arrêté ce service le 5 mars 2026 et a confirmé son retrait pour Fire OS 6 et les versions ultérieures. Son remplaçant, Matter Casting, exige une application réceptrice sur le Fire TV et une attestation propre à l’application émettrice. [Arrêt de Fling](https://community.amazondeveloper.com/t/amazon-fling-discontinuation-matter-casting-replacement/10339/3) · [Intégration Matter Casting](https://developer.amazon.com/docs/fire-tv/overview-of-matter-casting)
 - Pour le cast direct, le téléphone sert un seul média pendant la session sur une URL aléatoire accessible uniquement à l’adresse du récepteur. Les requêtes HTTP par plages permettent l’avance sans téléchargement complet. Les requêtes vers Google Drive gardent le jeton OAuth sur le téléphone. [Téléchargement partiel Drive](https://developers.google.com/workspace/drive/api/guides/manage-downloads#partial_download)
 - Depuis la 1.0.11, le relais utilise l’adresse IP numérique du récepteur pour éviter la résolution DNS inverse de NanoHTTPD. Le contrôleur DLNA prolonge le délai de chargement du flux, attend l’état `PLAYING` avant de chercher la position de reprise et traite l’erreur signalée par le récepteur.
+- La préparation du relais pour un fichier Drive utilise `FileResponse` via Retrofit et Moshi. Depuis la 1.0.12, `@Keep` conserve ce modèle. Vérifier sa présence dans le DEX de la release optimisée, car les tests unitaires Gradle s’exécutent avant la réduction R8.
 
 ## Conventions de nommage des médias
 
@@ -486,7 +487,7 @@ La migration SAF a été abandonnée pour la release : le fournisseur Google Dri
 
 ## État à reprendre
 
-La version livrée est Movynex 1.0.11, code 18 sur téléphone et code 20 sur Fire TV. Elle corrige le lancement et la reprise du cast DLNA introduit dans la 1.0.10. La livraison et les validations sont consignées dans `progress.md`.
+La version de référence est Movynex 1.0.12, code 19 sur téléphone et code 21 sur Fire TV. Elle conserve le modèle qui lit les métadonnées Drive nécessaires au cast. La livraison et les validations sont consignées dans `progress.md`.
 
 La 1.0.9 reprend la lecture directe des épisodes et leur défilement sur TV introduits au commit `bfe40a5`, conserve le **M** de l'icône Fire TV et supprime le halo autour des onglets sélectionnés et ciblés.
 

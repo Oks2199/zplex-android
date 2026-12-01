@@ -49,8 +49,8 @@ android {
         applicationId = "com.cursedcrew.movynex"
         minSdk = 31
         targetSdk = 36
-        versionCode = if (fireTvRelease) 20 else 18
-        versionName = "1.0.11"
+        versionCode = if (fireTvRelease) 21 else 19
+        versionName = "1.0.12"
 
         buildConfigField("String", "TMDB_API_KEY", "\"${tmdbApiKey}\"")
         buildConfigField("String", "OMDB_API_KEY", "\"${omdbApiKey}\"")

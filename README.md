@@ -8,9 +8,9 @@ Pour reprendre le développement dans une nouvelle conversation, lire intégrale
 
 ## Version actuelle
 
-- Movynex 1.0.11 corrige le démarrage du cast DLNA sur le Décodeur TV 6 d’Orange et attend le début de la lecture avant de reprendre à la position enregistrée.
-- APK téléphone, code 18 : `H:\Downloads\Movynex-1.0.11-code18.apk`.
-- APK Fire TV, code 20 : `H:\Downloads\Movynex-1.0.11-FireTV-ARMv7-code20.apk`. La mise à jour est installée sur le Fire Stick. La navigation et la reprise Drive ont été vérifiées sur l’appareil.
+- Movynex 1.0.12 corrige le chargement des informations Google Drive nécessaires avant de caster une vidéo.
+- APK téléphone, code 19 : `H:\Downloads\Movynex-1.0.12-code19.apk`.
+- APK Fire TV, code 21 : `H:\Downloads\Movynex-1.0.12-FireTV-ARMv7-code21.apk`.
 - Téléphone : Android 12 / API 31 minimum, ARM64, package `com.cursedcrew.movynex`, signature Cursed Crew.
 - Fire TV : Fire OS 8 (Android 11 / API 30), ARM 32 bits, package `com.cursedcrew.movynex.firetv.debug` conservé pour les mises à jour.
 - Google Drive : lecture des médias et synchronisation du profil dans l'espace privé de Movynex
@@ -51,7 +51,7 @@ Depuis la 1.0.10, l’icône **Caster** ouvre **Caster sur un appareil** depuis 
 
 Le panneau recherche les Chromecast et téléviseurs compatibles Google Cast, ainsi que les récepteurs DLNA capables de recevoir une commande de lecture. Le récepteur doit savoir lire le format de la vidéo. Un MP4 en H.264/AAC est un point de départ pour les essais. L’avance et la reprise dépendent des commandes prises en charge par l’appareil. [Google Cast](https://developers.google.com/cast/docs/media) · [UPnP AVTransport](https://upnp.org/specs/av/UPnP-av-AVTransport-v1-Service.pdf)
 
-Sur le Décodeur TV 6 d’Orange, allume le décodeur puis sélectionne **Decodeur TV Orange**. La lecture et la reprise en DLNA ont été vérifiées avec un clip MP4 envoyé au décodeur depuis le PC. Le parcours complet depuis l’application téléphone avec un fichier Drive reste à valider.
+Sur le Décodeur TV 6 d’Orange, allume le décodeur puis sélectionne **Decodeur TV Orange**. La lecture et la reprise en DLNA ont été vérifiées avec un clip MP4 local. L’essai du cast d’une vidéo Drive depuis la 1.0.12 sur le téléphone reste à faire. [Suivi du projet](progress.md)
 
 ## Organisation de Google Drive
 
