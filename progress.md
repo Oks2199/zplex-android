@@ -1,12 +1,13 @@
 # Movynex — état d'avancement
 
-Dernière mise à jour : 1er décembre 2026
+Dernière mise à jour le 2 décembre 2026
 
 ## Movynex 1.0.12 et cast Google Drive
 
 - Un nouvel essai du téléphone a échoué et le décodeur Orange a conservé l’adresse du clip de test précédent. Une sonde Android reprenant le relais réseau a ensuite lu un clip local sur le décodeur et a repris à 4 secondes.
 - L’inspection DEX de l’APK téléphone 1.0.11 a confirmé que R8 avait supprimé `FileResponse`, la classe utilisée par Retrofit et Moshi pour lire les métadonnées Drive nécessaires au cast. Le correctif ajoute `@Keep`, comme sur les autres modèles Drive lus par réflexion.
 - Le 1er décembre 2026, l’utilisateur a confirmé le cast d’une vidéo Google Drive depuis Movynex 1.0.12 sur son téléphone vers le Décodeur TV 6 d’Orange.
+- Le 2 décembre 2026, l’utilisateur a également confirmé que le cast depuis son téléphone fonctionne sur sa Xbox Series S.
 - Les deux APK finales 1.0.12 contiennent le modèle `FileResponse`, ses six champs et le type de réponse utilisable par Retrofit après l’optimisation R8. Les 37 tests unitaires passent sur chaque variante et le lint ne signale aucune erreur.
 - Téléphone, ARM64 et code 19. `H:\Downloads\Movynex-1.0.12-code19.apk` (40 733 436 octets). SHA-256 `31A6ED93C6F3FBC0D980B5706F2ED5F3B583EFF60846493CBCA84295BCFFDE6F`.
 - Fire TV, ARMv7 et code 21. `H:\Downloads\Movynex-1.0.12-FireTV-ARMv7-code21.apk` (37 834 020 octets). SHA-256 `1E5B1B085CDF5BE1C3CC1CD212792CD3C3DEF221B61D28925AAAA563A4F61F36`.

@@ -53,6 +53,8 @@ Le panneau recherche les Chromecast et téléviseurs compatibles Google Cast, ai
 
 Sur le **Décodeur TV 6 d’Orange**, allume le décodeur puis sélectionne **Decodeur TV Orange** dans Movynex. Le cast d’une vidéo Google Drive depuis le téléphone a été confirmé par l’utilisateur avec la 1.0.12. [Suivi du projet](progress.md)
 
+L’utilisateur a aussi testé avec succès le cast depuis son téléphone vers une **Xbox Series S**.
+
 ## Organisation de Google Drive
 
 Les dossiers peuvent porter n'importe quel nom : l'utilisateur sélectionne séparément son dossier de films et son dossier de séries dans Movynex.
