@@ -1,6 +1,13 @@
 # Movynex — état d'avancement
 
-Dernière mise à jour le 2 décembre 2026
+Dernière mise à jour le 13 décembre 2026
+
+## Nettoyage local
+
+- Suppression du SDK et de l’appareil virtuel Android TV dans `dist/tv-preview/sdk` et `dist/tv-preview/avd`, ainsi que des sorties Gradle `app/build` et `mpv/build`. Gain mesuré sur `F:` d’environ 18,7 Gio.
+- Suppression de 93 APK de versions précédentes ou de test dans `dist/`. Gain supplémentaire de 3,49 Gio sur `F:`.
+- Les deux APK signées 1.0.12 restent dans `H:\Downloads` et dans `dist/movynex-1.0.12-code19-21/`. Les empreintes SHA-256 des quatre fichiers ont été vérifiées après le nettoyage. Le dossier de livraison conserve également l’APK téléphone 1.0.12 non signée utilisée pour la préparation de la signature. Les chemins des versions précédentes indiquent les livraisons d’origine.
+- Le SDK de compilation, les outils de signature et les captures de test restent disponibles. La [procédure de recréation de l’émulateur](PROJECT_CONTEXT.md#émulateur-android-tv-de-test) figure dans le dossier de reprise.
 
 ## Movynex 1.0.12 et cast Google Drive
 
@@ -18,8 +25,6 @@ Dernière mise à jour le 2 décembre 2026
 
 ## Movynex 1.0.11 et cast vers le décodeur Orange TV 6
 
-Les APK de cette livraison sont conservées dans `dist/movynex-1.0.12-code19-21/anciens-apk/` depuis leur remplacement dans `H:\Downloads`.
-
 - La résolution DNS inverse effectuée par NanoHTTPD avant de répondre au décodeur retardait le chargement du flux de plus de cinq secondes. Le relais utilise désormais l’adresse IP du récepteur. Le chargement DLNA dispose d’un délai plus long et la reprise attend que le récepteur indique que la lecture a démarré.
 - Le relais Movynex compilé, lancé depuis le PC avec un clip MP4 local, a été vérifié sur le décodeur. Il a accepté le lien en 188 ms et la lecture a repris à 4 secondes. Le décodeur a ensuite indiqué une position de 5,320 secondes. Le cast depuis le téléphone avec un fichier Google Drive a été confirmé sur la 1.0.12.
 - Téléphone, ARM64 et code 18. `H:\Downloads\Movynex-1.0.11-code18.apk` (40 733 436 octets). SHA-256 `DCCD6AE270E2FC83E46F55F8133D42A94530C254B2A93FDD20745E3E478A6295`.
@@ -31,8 +36,6 @@ Les APK de cette livraison sont conservées dans `dist/movynex-1.0.12-code19-21/
 - Les sources sont intégrées à `main` au commit `74356f0`. Les tests debug et la release ARM64 signée passent dans le [build GitHub Actions de main](https://github.com/Oks2199/zplex-android/actions/runs/46695537837). La branche temporaire de signature a été supprimée.
 
 ## Livraison 1.0.10 avec cast depuis le téléphone
-
-Les deux APK de cette livraison sont conservées dans `dist/movynex-1.0.11-code18-20/anciens-apk/` après leur remplacement dans `H:\Downloads`.
 
 - **Caster** ouvre le même panneau depuis la fiche film, les épisodes disponibles et le lecteur. Le cast direct cible Google Cast et les récepteurs DLNA détectés.
 - Le transfert depuis le lecteur utilise la position en cours. Le téléphone relaie un seul fichier à l’appareil choisi, conserve le jeton Drive et enregistre la progression remontée par le récepteur.
@@ -49,7 +52,7 @@ Les deux APK de cette livraison sont conservées dans `dist/movynex-1.0.11-code1
 - L'APK Fire TV `H:\Downloads\Movynex-1.0.9-FireTV-ARMv7-code18.apk` pèse 36 617 335 octets. Son empreinte SHA-256 est `B75D54D2B30AB5887D42D8B074849B5223B069B718654EB8C7ACED481085682B`.
 - Les deux APK de release conservent leurs certificats v2 et leurs identifiants. Le libellé, l'ABI, les API Android, les paramètres privés, MPV, l'alignement ZIP et les copies ont été vérifiés. Les 34 tests unitaires passent sur chaque variante et le lint Fire TV relève 0 erreur. La release téléphone a été signée via le [workflow ponctuel Cursed Crew](https://github.com/Oks2199/zplex-android/actions/runs/46634254553). La branche temporaire a été supprimée.
 - Le code 18 a remplacé le code 17 sur le Fire Stick. L'application s'ouvre et la date de première installation est conservée. L'APK installée, la copie dans `Download` sur le Stick et celle du PC ont la même empreinte. Les quatre états des onglets ont été vérifiés dans Bibliothèque et Ma liste sur l'appareil, y compris les marges. Les huit captures sont dans `dist/movynex-1.0.9-code16-18/captures-firetv/`.
-- Les téléchargements du PC contiennent les deux nouvelles APK Movynex et ceux du Stick l'APK Fire TV code 18. Les dix anciennes APK du PC et les deux du Stick ont été archivées avec vérification SHA-256 dans `dist/movynex-1.0.9-code16-18/anciens-apk/`.
+- Lors de cette livraison, les téléchargements du PC contenaient les deux nouvelles APK Movynex et ceux du Stick l'APK Fire TV code 18. Les dix anciennes APK du PC et les deux du Stick ont été archivées avec vérification SHA-256 dans `dist/movynex-1.0.9-code16-18/anciens-apk/`.
 
 ## Livraison 1.0.9 corrigée
 
@@ -117,7 +120,7 @@ Les deux APK de cette livraison sont conservées dans `dist/movynex-1.0.11-code1
 - Téléphone : `H:\Downloads\Movynex-1.0.7.apk` (39 469 685 octets, ARM64, API 31, code 12). SHA-256 `5893D127B238CAE23C871E9723EE24842D271203E889D48D5BBB16F52EE6994B`.
 - Fire TV : `H:\Downloads\Movynex-1.0.7-FireTV-ARMv7.apk` (36 428 373 octets, ARM 32 bits, API 30, code 13). SHA-256 `34A917F6582AD62B15535A06429648ECB2EF0DFCFE52911386A49BA14A619B16`.
 - Les deux releases affichent Movynex 1.0.7. Les 33 tests unitaires passent en debug et sur les deux releases. Le lint Fire TV relève 0 erreur. Les contrôles portent sur les packages, les architectures, les versions, MPV, les paramètres OAuth, les clés API, l'alignement ZIP et les signatures v2 des versions remplacées. Les empreintes des copies dans `H:\Downloads` correspondent à celles des APK vérifiées.
-- Le [workflow de signature Cursed Crew](https://github.com/Oks2199/zplex-android/actions/runs/43295340477) signe le bloc v2 de l'APK téléphone préparée localement. La branche de signature a été supprimée après vérification. Les APK précédentes sont archivées dans `dist/movynex-1.0.7/` et les nouvelles dans `dist/movynex-1.0.7-code12-13/`.
+- Le [workflow de signature Cursed Crew](https://github.com/Oks2199/zplex-android/actions/runs/43295340477) a signé le bloc v2 de l'APK téléphone préparée localement. La branche de signature a été supprimée après vérification. Les APK précédentes avaient été archivées dans `dist/movynex-1.0.7/` et les nouvelles dans `dist/movynex-1.0.7-code12-13/`.
 - Sur émulateur, la mise à jour téléphone du code 11 au code 12 a conservé la date de première installation et un titre ajouté à Ma liste.
 - Sur le Stick, `adb install --no-streaming -r` a remplacé la version existante. Le package `com.cursedcrew.movynex.firetv.debug` affiche la version 1.0.7, le code 13 et une API minimale 30. La date de première installation a été conservée. La copie déposée dans `Download/` a la même empreinte SHA-256 que l'APK livrée.
 
@@ -164,7 +167,7 @@ Les deux APK de cette livraison sont conservées dans `dist/movynex-1.0.11-code1
 
 ## Premières mises à jour 1.0.7
 
-Les fichiers de cette première livraison sont archivés dans `dist/movynex-1.0.7/`. Les APK des codes 12 (téléphone) et 13 (Fire TV) les ont remplacés dans `H:\Downloads`.
+Les fichiers de cette première livraison avaient été archivés dans `dist/movynex-1.0.7/`. Les APK des codes 12 (téléphone) et 13 (Fire TV) les ont remplacés dans `H:\Downloads`.
 
 - Les deux APK de mise à jour sont des releases privées non débogables. Les 31 tests unitaires passent pour le téléphone et le Fire TV. Le lint Fire TV relève 0 erreur et 135 avertissements.
 - Téléphone : `H:\Downloads\Movynex-1.0.7.apk` (39 391 998 octets, ARM64, API 31, code 11). L'APK conserve le package `com.cursedcrew.movynex` et le certificat Cursed Crew de la 1.0.6. L'émulateur Android a accepté le remplacement avec `adb install -r`, conservé la date de première installation et affiché le bouton Google Drive préconfiguré. SHA-256 de la copie et de l'artefact `58086C1EF5C5E7BA0108F77D947B5F28C08940C091E345533361975392A9C37A`.

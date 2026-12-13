@@ -157,6 +157,8 @@ Ne pas désinstaller l'application avant une mise à jour : une désinstallation
 - Android SDK 36 et outils en ligne de commande (Android Studio est facultatif)
 - Git
 
+Pour vérifier l’interface TV sur PC, suivre la [procédure de création de l’émulateur Android TV](PROJECT_CONTEXT.md#émulateur-android-tv-de-test).
+
 ### Installation locale
 
 ```bash

@@ -153,6 +153,19 @@ APK ARM64 release attendue :
 app\build\outputs\apk\release\app-arm64-v8a-release.apk
 ```
 
+### Émulateur Android TV de test
+
+Le 13 décembre 2026, le SDK de test `dist/tv-preview/sdk` et l’appareil virtuel `dist/tv-preview/avd` ont été supprimés avec son état local et ses instantanés. Les captures et les données de démonstration sont toujours dans `dist/tv-preview/`. Le SDK de compilation reste celui indiqué par `sdk.dir` dans `local.properties`. Gradle recrée `app/build` et `mpv/build` lors d’une compilation.
+
+1. Dans Android Studio, installer Android Emulator via le gestionnaire de SDK. Dans **Device Manager**, créer un appareil virtuel avec un profil TV et l’image **Android TV API 36 x86_64**. Pour retrouver les réglages de l’ancien appareil `MovynexTv`, choisir une définition de 1920 × 1080 et 3 Gio de RAM. [Documentation Android Studio](https://developer.android.com/studio/run/managing-avds)
+2. Démarrer l’émulateur, puis compiler et installer l’APK debug x86_64. Avec un seul émulateur actif, `adb -e` le sélectionne même si un appareil physique est connecté.
+
+   ```powershell
+   .\gradlew.bat :app:assembleDebug
+   $adbTvPreview = 'C:\Users\Utilisateur\AppData\Local\Android\Sdk\platform-tools\adb.exe'
+   & $adbTvPreview -e install -r 'app\build\outputs\apk\debug\app-x86_64-debug.apk'
+   ```
+
 ### Mise à jour Fire TV sous Fire OS 8
 
 Le Fire TV Stick 4K Max de deuxième génération fonctionne sous Fire OS 8 (Android 11, API 30) et exécute les applications en ARM 32 bits. Compiler la variante release avec le même JDK et les paramètres OAuth locaux.
@@ -163,7 +176,7 @@ Le Fire TV Stick 4K Max de deuxième génération fonctionne sous Fire OS 8 (And
 
 La variante non débogable `fireTvRelease` produit une APK `armeabi-v7a` dans `app\build\outputs\apk\fireTv\release\`. Elle garde le package installé `com.cursedcrew.movynex.firetv.debug` et le certificat du keystore local utilisé pour les précédentes APK Fire TV. L'empreinte SHA-256 de ce certificat est `08c9155d9faffd5438f652b8f60ae066c30dadf1c71623d6203d31e579b91b72`. Le suffixe de l'identifiant est interne. La version affichée est `1.0.12` et le code 21 succède au code 20. L'APK conserve l'entrée pour le lanceur TV.
 
-Les APK livrées de la 1.0.12 sont `H:\Downloads\Movynex-1.0.12-code19.apk` pour le téléphone et `H:\Downloads\Movynex-1.0.12-FireTV-ARMv7-code21.apk` pour le Stick. Le Fire Stick a installé le code 21 par-dessus le code 20 en conservant la date de première installation. Les empreintes et les validations figurent dans `progress.md`. Les APK remplacées sont archivées localement dans les dossiers de livraison sous `dist/`.
+Les APK livrées de la 1.0.12 sont `H:\Downloads\Movynex-1.0.12-code19.apk` pour le téléphone et `H:\Downloads\Movynex-1.0.12-FireTV-ARMv7-code21.apk` pour le Stick. Leurs copies vérifiées sont dans `dist/movynex-1.0.12-code19-21/`. Le Fire Stick a installé le code 21 par-dessus le code 20 en conservant la date de première installation. Les empreintes et les validations figurent dans `progress.md`.
 
 L'interface TV est sélectionnée par le mode télévision d'Android. Les ressources `layout-television` et `values-television` sont communes à la variante Fire TV et au debug standard lancé sur un émulateur Android TV. Une barre horizontale en haut regroupe Accueil, Bibliothèque, Ma liste, la recherche et les réglages. Le contour marque la cible de la télécommande et la pastille indique la destination ouverte. L'accueil TV utilise le visuel TMDB en paysage avec un dégradé et le bouton « Voir la fiche ». Le parcours de connexion 1.0.7 est décrit dans la section Google Cloud et OAuth.
 
@@ -238,6 +251,8 @@ CURSED_CREW_KEY_PASSWORD
 ```
 
 ## Vérification et livraison d'une APK
+
+Les chemins d’APK des anciennes versions cités dans ce document correspondent à leurs livraisons d’origine. Les anciennes APK locales ont été supprimées le 13 décembre 2026. Pour les contrôles de signature de la prochaine mise à jour, les deux APK signées de la 1.0.12 servent de référence.
 
 Avant livraison, vérifier au minimum :
 
